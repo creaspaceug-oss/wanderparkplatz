@@ -598,7 +598,7 @@ export const zielBySlug = cache((slug: string) =>
 );
 
 /** Parkplätze am Ziel, die nächstgelegenen zuerst. */
-export const parkplaetzeAmZiel = (zielId: number, limit = 40) =>
+export const parkplaetzeAmZiel = cache((zielId: number, limit = 40) =>
   q<Parkplatz & { distanz_m: number }>(
     `${selectParkplatz("pz.distanz_m")}
      JOIN parkplatz_ziel pz ON pz.parkplatz_id = p.id
@@ -606,7 +606,8 @@ export const parkplaetzeAmZiel = (zielId: number, limit = 40) =>
      ORDER BY pz.distanz_m, p.aussagen DESC
      LIMIT $2`,
     [zielId, limit],
-  );
+  ),
+);
 
 /** Ziele in Reichweite eines Parkplatzes — für den Block auf der Detailseite. */
 export const zieleAmPlatz = cache((parkplatzId: number, limit = 8) =>

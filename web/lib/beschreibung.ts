@@ -2,6 +2,7 @@ import type { Parkplatz } from "./db";
 import { kreisDativ } from "./regionen";
 import type { TrailAmPlatz } from "./db";
 import { beschreibung as kurz } from "./meta";
+import { nf } from "./format";
 
 /**
  * Erzeugt aus den erfassten Merkmalen einen beschreibenden Text.
@@ -194,17 +195,47 @@ export function beschreibung(p: Parkplatz, trails: TrailAmPlatz[] = []): string[
   );
 }
 
-/** Meta-Description: greift die belastbarsten Merkmale heraus. */
+/**
+ * Meta-Description: ein Satz, der eine Entscheidung trägt — keine Merkmalsliste.
+ *
+ * Vorher stand hier der Seitenname, gefolgt von Kommawerten: "Wanderparkplatz
+ * bei Ilsenburg (Harz) 6 Wanderwege, bei Ilsenburg (Harz), Wernigerode,
+ * gebührenpflichtig, Untergrund wassergebundene Decke. Anfahrt…". Das
+ * wiederholte den Titel, verbrauchte den Platz mit dem Untergrund und schnitt
+ * den Nutzen am Ende ab. In der Search Console standen dahinter Seiten auf
+ * Position 4 bis 8 mit einem einzigen Klick bei Hunderten Einblendungen.
+ *
+ * Jetzt zuerst, was die Entscheidung trägt — Stellplätze und Gebühr —, dann
+ * die Wege, zuletzt wohin die Seite führt. Gesucht wird nach "<Ort> parken",
+ * deshalb steht das Verb im Text und nicht nur das Substantiv.
+ */
 export function metaBeschreibung(p: Parkplatz, trailAnzahl = 0): string {
-  const teile = [
-    trailAnzahl
-      ? `${trailAnzahl} ${trailAnzahl === 1 ? "Wanderweg" : "Wanderwege"}`
-      : null,
-    p.ort_name ? `bei ${p.ort_name}` : null,
-    p.kreis_name,
-    p.stellplaetze ? `${p.stellplaetze} Stellplätze` : null,
-    p.gebuehr === false ? "kostenfrei" : p.gebuehr === true ? "gebührenpflichtig" : null,
-    p.oberflaeche ? `Untergrund ${p.oberflaeche}` : null,
-  ].filter(Boolean);
-  return kurz(`${p.name} ${teile.join(", ")}. Anfahrt, Koordinaten und Parkplätze in der Nähe.`);
+  const plaetze = p.stellplaetze ? `${nf.format(p.stellplaetze)} Stellplätzen` : null;
+  const kosten =
+    p.gebuehr === false
+      ? plaetze
+        ? `Kostenfrei parken auf ${plaetze}.`
+        : "Parken ist hier kostenfrei."
+      : p.gebuehr === true
+        ? plaetze
+          ? `Parken auf ${plaetze}, gebührenpflichtig.`
+          : "Das Parken ist gebührenpflichtig."
+        : plaetze
+          ? `Parken auf ${plaetze}.`
+          : null;
+
+  const wege =
+    trailAnzahl === 1
+      ? "Ein markierter Wanderweg führt vorbei."
+      : trailAnzahl > 1
+        ? `${trailAnzahl} markierte Wanderwege führen vorbei.`
+        : null;
+
+  // Der Ort steht im Schlusssatz, nicht am Anfang: Im Titel steht er schon.
+  const wo = p.ort_name ? `bei ${p.ort_name}` : kreisPhrase(p);
+  const schluss = wo
+    ? `Anfahrt, Koordinaten und weitere Wanderparkplätze ${wo}.`
+    : "Anfahrt, Koordinaten und Wanderparkplätze in der Nähe.";
+
+  return kurz([kosten, wege, schluss].filter(Boolean).join(" "));
 }

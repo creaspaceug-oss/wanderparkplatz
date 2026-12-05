@@ -39,30 +39,56 @@ export async function generateMetadata({ params }: PageProps<"/ziel/[slug]">): P
   const land = z.bl_name ? ` (${z.bl_name})` : "";
   const zusatz = kreis || land;
   const anzahl = nf.format(z.parkplatz_count);
-  const punkte = `${anzahl} ${z.parkplatz_count === 1 ? "Ausgangspunkt" : "Ausgangspunkte"}`;
+  const einer = z.parkplatz_count === 1;
+  const punkte = `${anzahl} ${einer ? "Wanderparkplatz" : "Wanderparkplätze"}`;
+
+  // Der Eigenname steht vorn, das Verb gleich dahinter. Gesucht wird
+  // "marksburg parken", "walberla parkplatz", "königstuhl heidelberg parken",
+  // "schloss benrath parken" — 629 Einblendungen allein für die Fassung mit
+  // "parken", davon elf Klicks. Mit "Wanderparkplatz" als erstem Wort las sich
+  // der Treffer wie eine Antwort auf eine andere Frage; "Schloss Benrath
+  // parken" stand damit auf Platz 1 und holte keinen einzigen Klick.
   return {
-    // Gesucht wird "Wanderparkplatz <Name>", nicht "Parkplatz <Name>" — die
-    // Wortwahl im Titel folgt deshalb der Suchanfrage.
-    //
-    // Die Staffelung kostet nichts und bringt viel: Sie drückt die Zahl der
-    // abgeschnittenen Titel von 2.464 auf 26, ohne die Zahl der Dubletten
-    // nennenswert zu erhöhen (242 vorher, 258 nachher). Vor dem Kreis fällt
-    // die Angabe der Plätze weg, erst danach der Kreis selbst.
     title: titelVariante(
-      `Wanderparkplatz ${z.name}${zusatz} – ${punkte}`,
-      `Wanderparkplatz ${z.name}${zusatz} – ${anzahl} Plätze`,
-      `Wanderparkplatz ${z.name}${zusatz}`,
-      `Wanderparkplatz ${z.name}${land}`,
-      `Wanderparkplatz ${z.name}`,
+      `${z.name}${zusatz}: Parken, ${punkte} und Anfahrt`,
+      `${z.name}${zusatz}: Parken – ${punkte}`,
+      `${z.name}${land}: Parken – ${punkte}`,
+      `${z.name}: Parken – ${punkte}`,
+      `${z.name}: Parken und Wanderparkplätze`,
     ),
-    description: beschreibung(
-      `Wanderparkplätze am ${z.name}` +
-        `${z.hoehe_m ? ` (${nf.format(z.hoehe_m)} m)` : ""}` +
-        `${z.bl_name ? ` in ${z.bl_name}` : ""}: ${punkte}` +
-        ` mit Stellplätzen, Gebühren und Entfernung zum Ziel.`,
-    ),
+    description: await zielBeschreibung(z, punkte, einer),
     alternates: { canonical: `/ziel/${z.slug}` },
   };
+}
+
+/**
+ * Die Entfernung zum nächsten Platz gehört in die Beschreibung.
+ *
+ * Wer "marksburg parken" sucht, will wissen, wie weit es vom Parkplatz zum
+ * Ziel ist — das steht in den Daten und beantwortet die Frage im Ausschnitt
+ * selbst. Vorher stand dort "Wanderparkplätze am Marksburg", was die Frage
+ * nicht beantwortete und zudem falsch dekliniert war: Es heißt an der
+ * Marksburg, an der Orangerie, am Walberla. Das Geschlecht des Namens steht
+ * nirgends in den Daten, deshalb kommt der Satz jetzt ohne Artikel aus.
+ */
+async function zielBeschreibung(
+  z: Awaited<ReturnType<typeof zielBySlug>> & object,
+  punkte: string,
+  einer: boolean,
+): Promise<string> {
+  const hoehe = z.hoehe_m ? ` (${nf.format(z.hoehe_m)} m)` : "";
+  const wo = z.bl_name ? ` in ${z.bl_name}` : "";
+  const plaetze = await parkplaetzeAmZiel(z.id);
+  const naechste = plaetze[0]?.distanz_m;
+  const kern =
+    naechste == null
+      ? `${punkte} in der Nähe`
+      : einer
+        ? `ein Wanderparkplatz, ${meter(naechste)} vom Ziel entfernt`
+        : `${punkte}, der nächste ${meter(naechste)} vom Ziel entfernt`;
+  return beschreibung(
+    `${z.name}${hoehe}${wo}: ${kern}. Zu jedem Platz Stellplätze, Gebühren und Anfahrt.`,
+  );
 }
 
 export default async function ZielSeite({ params }: PageProps<"/ziel/[slug]">) {
@@ -86,7 +112,7 @@ export default async function ZielSeite({ params }: PageProps<"/ziel/[slug]">) {
         dangerouslySetInnerHTML={jsonLd({
           "@context": "https://schema.org",
           "@type": "CollectionPage",
-          name: `Wanderparkplätze am ${z.name}`,
+          name: `${z.name}: Wanderparkplätze in der Nähe`,
           url: `${SITE}/ziel/${z.slug}`,
           about: {
             "@type": z.art === "burg" ? "LandmarksOrHistoricalBuildings" : "Landform",
@@ -105,8 +131,14 @@ export default async function ZielSeite({ params }: PageProps<"/ziel/[slug]">) {
         aktuell={z.name}
       />
 
+      {/*
+        "Wanderparkplätze am Marksburg" war falsch dekliniert: an der Marksburg,
+        an der Orangerie, am Walberla. Welches Geschlecht ein Name hat, steht
+        nirgends in den Daten und lässt sich aus der Zielart nicht sicher
+        ableiten — die Überschrift kommt deshalb ohne Artikel aus.
+      */}
       <h1 className="mt-3 text-3xl font-bold tracking-tight">
-        Wanderparkplätze am {z.name}
+        {z.name}: Wanderparkplätze in der Nähe
       </h1>
       <p className="mt-2 text-muted">
         {[
