@@ -32,16 +32,29 @@ const datum = (iso: string | null) =>
       })
     : null;
 
-// Fest eingetragene Zahlen veralten mit dem nächsten Import. Die Beschreibung
-// holt sie deshalb aus derselben Abfrage wie die Seite.
+/**
+ * Grenze für die Liste "ohne Fußmarsch".
+ *
+ * Dreihundert Meter sind drei, vier Minuten. Darüber beginnt der Bereich, in
+ * dem man den Weg einplanen muss — und damit eine andere Auskunft.
+ */
+const NAH_M = 300;
+
+// Fest eingetragene Zahlen veralten mit dem nächsten Import. Titel und
+// Beschreibung holen sie deshalb aus derselben Abfrage wie die Seite.
+//
+// Die Seite stand zuerst als Auswertung im Titel ("Auswertung von 4.565
+// Wanderparkplätzen") und holte damit Impressionen ohne Klicks: Wer "wandern
+// ohne auto" sucht, will Startpunkte, keine Statistik. Titel, Vorspann und
+// Reihenfolge der Abschnitte beantworten jetzt zuerst die Frage, die Auswertung
+// folgt darunter.
 export async function generateMetadata(): Promise<Metadata> {
   const g = await oepnvGesamt();
   return {
-    title: "Wandern ohne Auto: Wanderparkplätze und der ÖPNV",
+    title: `Wandern ohne Auto: ${nf.format(g.b300)} Startpunkte mit Haltestelle`,
     description: beschreibung(
-      `Auswertung von ${nf.format(g.plaetze)} Wanderparkplätzen: An ${String(g.prozent).replace(".", ",")} Prozent` +
-        ` liegt eine Haltestelle in Laufweite, im Mittel ${nf.format(g.median)} Meter entfernt.` +
-        ` Alle Bundesländer und Landkreise im Vergleich, mit Datensatz zum Herunterladen.`,
+      `Wo geht Wandern ohne Auto? ${nf.format(g.b300)} Wanderparkplätze haben eine Haltestelle` +
+        ` in ${NAH_M} Metern, ${nf.format(g.mit)} eine in Laufweite — suchbar nach Ort und Landkreis.`,
     ),
     alternates: { canonical: "/wandern-ohne-auto" },
   };
@@ -54,14 +67,6 @@ const prozent = (v: string) => `${String(v).replace(".", ",")} %`;
 
 /** Unter zehn Plätzen ist ein Prozentwert eine Zufallszahl. */
 const DUENN = 10;
-
-/**
- * Grenze für die Liste "ohne Fußmarsch".
- *
- * Dreihundert Meter sind drei, vier Minuten. Darüber beginnt der Bereich, in
- * dem man den Weg einplanen muss — und damit eine andere Auskunft.
- */
-const NAH_M = 300;
 
 export default async function WandernOhneAuto() {
   const [g, laender, kreise, verteilung, beispiele, stadtLand, luecken, b, nah] =
@@ -116,7 +121,8 @@ export default async function WandernOhneAuto() {
             },
             {
               "@type": "Article",
-              headline: "Wandern ohne Auto: Wie gut sind Deutschlands Wanderparkplätze an Bus und Bahn angebunden?",
+              headline:
+                "Wandern ohne Auto: Wanderparkplätze mit Haltestelle in Laufweite",
               url: `${SITE}/wandern-ohne-auto`,
               publisher: { "@id": `${SITE}/#betreiber` },
             },
@@ -130,15 +136,16 @@ export default async function WandernOhneAuto() {
         Wandern ohne Auto
       </h1>
       <p className="mt-3 text-lg text-muted">
-        Wie gut sind Deutschlands Wanderparkplätze an Bus und Bahn angebunden? Eine
-        Auswertung von {nf.format(g.plaetze)} Ausgangspunkten.
+        An {nf.format(nah.length)} Wanderparkplätzen in Deutschland steht die nächste
+        Haltestelle keine {NAH_M} Meter entfernt. Suchbar nach Ort, Landkreis und
+        Haltestelle.
       </p>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {[
-          { zahl: prozent(g.prozent), text: `der ${nf.format(g.plaetze)} Wanderparkplätze haben eine Haltestelle in Laufweite` },
-          { zahl: meter(g.median), text: "beträgt die mittlere Entfernung dorthin" },
-          { zahl: `${bahnProzent} %`, text: "liegen in der Nähe eines Bahnhofs — es ist ein Busland" },
+          { zahl: nf.format(nah.length), text: `Ausgangspunkte haben eine Haltestelle in ${NAH_M} Metern — drei, vier Minuten zu Fuß` },
+          { zahl: prozent(g.prozent), text: `der ${nf.format(g.plaetze)} Wanderparkplätze haben eine innerhalb von tausend Metern` },
+          { zahl: meter(g.median), text: "beträgt die mittlere Entfernung dorthin, wo es eine gibt" },
         ].map((k) => (
           <div key={k.zahl} className="rounded-xl border border-line bg-card p-5">
             <div className="text-3xl font-bold tabular-nums">{k.zahl}</div>
@@ -150,11 +157,78 @@ export default async function WandernOhneAuto() {
       <div className="mt-8 space-y-4 text-lg leading-relaxed">
         <p>
           Wandern gilt als Freizeitvergnügen, das ein Auto voraussetzt. Die Daten
-          widersprechen dem: An {nf.format(g.mit)} der {nf.format(g.plaetze)} in
-          OpenStreetMap ausgewiesenen Wanderparkplätze liegt eine Haltestelle des
-          öffentlichen Nahverkehrs innerhalb von tausend Metern. Das sind{" "}
-          {prozent(g.prozent)}.
+          widersprechen dem: An {nf.format(nah.length)} der {nf.format(g.plaetze)} in
+          OpenStreetMap ausgewiesenen Wanderparkplätze steht die nächste Haltestelle
+          keine {NAH_M} Meter entfernt, an {nf.format(g.mit)} innerhalb von tausend
+          Metern. Welche das sind, steht gleich darunter — mit Suchfeld, Entfernung und
+          Namen der Haltestelle.
         </p>
+        <p>
+          Wer ohne Auto losfährt, braucht beides: einen Startpunkt am Bus und die
+          Gewissheit, dass dort auch einer hält. Die erste Hälfte beantwortet diese
+          Seite, die zweite nicht — warum, steht{" "}
+          <a href="#methode" className="underline hover:text-accent">
+            unten bei der Methode
+          </a>
+          .
+        </p>
+      </div>
+
+      <Block
+        klasse="mt-10"
+        titel={`Die ${nf.format(nah.length)} Plätze, an denen die Haltestelle danebensteht`}
+        einleitung={`Ausgangspunkte mit einer Haltestelle innerhalb von ${NAH_M} Metern — drei, vier Minuten zu Fuß. Suchfeld nimmt Platz, Landkreis, Bundesland oder den Namen der Haltestelle.`}
+        fussnote="Entfernung ist Luftlinie zur nächstgelegenen Haltestelle. Ob und wie oft dort ein Bus fährt, steht in den Daten nicht."
+      >
+        <PlatzTabelle
+          zeilen={nah}
+          zusatzTitel="Haltestelle"
+          platzhalter="Platz, Landkreis oder Haltestelle …"
+        />
+      </Block>
+
+      {beispiele.length > 0 && (
+        <Block
+          klasse="mt-6"
+          titel="Am allernächsten"
+          einleitung="Acht Ausgangspunkte, an denen zwischen Bushalt und Parkplatz kaum ein Schritt liegt."
+        >
+          <ul className="divide-y divide-line">
+            {beispiele.map((b) => (
+              <li key={b.slug} className="flex items-start justify-between gap-4 py-3">
+                <span className="min-w-0">
+                  <Link
+                    href={`/wanderparkplatz/${b.slug}`}
+                    className="font-medium hover:text-accent"
+                  >
+                    {b.platz}
+                  </Link>{" "}
+                  <span className="block text-sm text-muted">
+                    {[b.ort, b.land].filter(Boolean).join(" · ")} — Haltestelle {b.halt}
+                  </span>
+                </span>{" "}
+                <span className="shrink-0 pt-0.5 text-sm tabular-nums text-muted">
+                  {b.distanz_m} m
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Block>
+      )}
+
+      <Block
+        klasse="mt-6"
+        titel={`Alle ${nf.format(kreise.length)} Landkreise`}
+        einleitung="Such deinen Kreis oder sortiere nach einer Spalte. Jeder Name führt zu den Wanderparkplätzen dort."
+        fussnote={`Kreise mit weniger als ${DUENN} erfassten Wanderparkplätzen sind gekennzeichnet — dort ist der Anteil eine Zufallszahl. Aufgenommen sind Kreise ab fünf Plätzen.`}
+      >
+        <Datentabelle zeilen={kreise} basis="kreis" duennAb={DUENN} regionWort="Landkreis" />
+      </Block>
+
+      <h2 className="mt-12 text-2xl font-bold tracking-tight">
+        Wie gut ist Deutschland angebunden?
+      </h2>
+      <div className="mt-3 space-y-4 text-lg leading-relaxed">
         <p>
           Aufschlussreicher als der Anteil ist die Entfernung. Wo es eine Haltestelle
           gibt, liegt sie im Mittel {meter(g.median)} vom Parkplatz entfernt, also
@@ -169,7 +243,7 @@ export default async function WandernOhneAuto() {
       </div>
 
       <Block
-        klasse="mt-10"
+        klasse="mt-6"
         titel="Wie weit ist es zur Haltestelle?"
         einleitung={`Entfernung vom Wanderparkplatz zur nächstgelegenen Haltestelle, in Metern. Nur die ${nf.format(g.mit)} Plätze, die überhaupt eine haben.`}
       >
@@ -272,58 +346,7 @@ export default async function WandernOhneAuto() {
         </ul>
       </Block>
 
-      <Block
-        klasse="mt-6"
-        titel={`Alle ${nf.format(kreise.length)} Landkreise`}
-        einleitung="Such deinen Kreis oder sortiere nach einer Spalte. Jeder Name führt zu den Wanderparkplätzen dort."
-        fussnote={`Kreise mit weniger als ${DUENN} erfassten Wanderparkplätzen sind gekennzeichnet — dort ist der Anteil eine Zufallszahl. Aufgenommen sind Kreise ab fünf Plätzen.`}
-      >
-        <Datentabelle zeilen={kreise} basis="kreis" duennAb={DUENN} regionWort="Landkreis" />
-      </Block>
-
-      <Block
-        klasse="mt-6"
-        titel={`Die ${nf.format(nah.length)} Plätze, an denen die Haltestelle danebensteht`}
-        einleitung={`Ausgangspunkte mit einer Haltestelle innerhalb von ${NAH_M} Metern — drei, vier Minuten zu Fuß. Suchfeld nimmt Platz, Landkreis, Bundesland oder den Namen der Haltestelle.`}
-        fussnote="Entfernung ist Luftlinie zur nächstgelegenen Haltestelle. Ob und wie oft dort ein Bus fährt, steht in den Daten nicht."
-      >
-        <PlatzTabelle
-          zeilen={nah}
-          zusatzTitel="Haltestelle"
-          platzhalter="Platz, Landkreis oder Haltestelle …"
-        />
-      </Block>
-
-      {beispiele.length > 0 && (
-        <Block
-          klasse="mt-6"
-          titel="Am allernächsten"
-          einleitung="Acht Ausgangspunkte, an denen zwischen Bushalt und Parkplatz kaum ein Schritt liegt."
-        >
-          <ul className="divide-y divide-line">
-            {beispiele.map((b) => (
-              <li key={b.slug} className="flex items-start justify-between gap-4 py-3">
-                <span className="min-w-0">
-                  <Link
-                    href={`/wanderparkplatz/${b.slug}`}
-                    className="font-medium hover:text-accent"
-                  >
-                    {b.platz}
-                  </Link>{" "}
-                  <span className="block text-sm text-muted">
-                    {[b.ort, b.land].filter(Boolean).join(" · ")} — Haltestelle {b.halt}
-                  </span>
-                </span>{" "}
-                <span className="shrink-0 pt-0.5 text-sm tabular-nums text-muted">
-                  {b.distanz_m} m
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Block>
-      )}
-
-      <Block klasse="mt-6" titel="Wie diese Zahlen entstanden sind">
+      <Block klasse="mt-6" id="methode" titel="Wie diese Zahlen entstanden sind">
         <div className="space-y-3 leading-relaxed text-muted">
           <p>
             Grundlage sind {nf.format(g.plaetze)} Parkplätze, die in OpenStreetMap

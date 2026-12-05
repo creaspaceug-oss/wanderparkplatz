@@ -12,6 +12,7 @@
  */
 export default function Block({
   titel,
+  id,
   einleitung,
   fussnote,
   klasse = "",
@@ -19,13 +20,18 @@ export default function Block({
 }: {
   titel: string;
   einleitung?: string;
+  /** Sprungziel, wenn ein Verweis im Text auf diesen Abschnitt zeigt. */
+  id?: string;
   fussnote?: React.ReactNode;
   /** Nur für Seiten, die ihre Abstände noch selbst setzen. */
   klasse?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className={`rounded-xl border border-line bg-card p-5 sm:p-6 ${klasse}`}>
+    <section
+      id={id}
+      className={`scroll-mt-6 rounded-xl border border-line bg-card p-5 sm:p-6 ${klasse}`}
+    >
       <h2 className="text-lg font-semibold tracking-tight">{titel}</h2>
       {einleitung && <p className="mt-1 text-sm text-muted">{einleitung}</p>}
       <div className="mt-4">{children}</div>
