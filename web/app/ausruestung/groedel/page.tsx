@@ -27,6 +27,7 @@ import {
   standardGroesse,
 } from "@/lib/ausruestung/groedel";
 import { hoheGipfel } from "@/lib/db";
+import { sichtbar } from "@/lib/ausruestung/freigabe";
 import { stand as seitenstand, standMonat } from "@/lib/stand";
 import { jsonLd, nf } from "@/lib/format";
 import { titel, beschreibung } from "@/lib/meta";
@@ -757,7 +758,13 @@ export default async function Groedel() {
 
       <aside className="mt-14 rounded-2xl bg-sand p-6 sm:p-8">
         <h2 className="text-lg font-semibold">Passend dazu</h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {sichtbar("/ausruestung/winterwandern") && (
+            <li>
+              <Link href="/ausruestung/winterwandern" className="font-medium hover:text-accent">Winterwandern: die Ausrüstung</Link>
+              <p className="text-sm text-muted">Was der Alpenverein für Wintertouren nennt — und wie viel Zeitpuffer.</p>
+            </li>
+          )}
           <li>
             <Link href="/ausruestung/wanderstoecke" className="font-medium hover:text-accent">Wanderstöcke im Vergleich</Link>
             <p className="text-sm text-muted">Bergab auf Eis der zweitwichtigste Halt.</p>

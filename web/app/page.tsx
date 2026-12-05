@@ -13,6 +13,7 @@ import { beschreibung } from "@/lib/meta";
 import { SITE, SITE_NAME } from "@/lib/site";
 import { BETREIBER } from "@/lib/betreiber";
 import { sichtbar } from "@/lib/ausruestung/freigabe";
+import { nachSaison, saison, SAISON_HINWEIS } from "@/lib/saison";
 
 export const revalidate = 86400;
 
@@ -326,10 +327,24 @@ export default async function Startseite() {
       */}
       <Abschnitt
         titel="Ausrüstung für die Tour"
-        einleitung="Kaufberatungen, die zu jedem Produkt sagen, wogegen es spricht."
+        einleitung={`Kaufberatungen, die zu jedem Produkt sagen, wogegen es spricht. ${SAISON_HINWEIS[saison()]}`}
       >
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[
+          {nachSaison([
+            {
+              pfad: "/ausruestung/winterwandern",
+              titel: "Winterwandern",
+              text: "Grödel, Gamaschen, Zeitpuffer bis zur Dunkelheit — was der Alpenverein für Wintertouren nennt.",
+              marke: "Liste zum Abhaken",
+              knopf: "Zur Liste",
+            },
+            {
+              pfad: "/ausruestung/huettentour",
+              titel: "Hüttentour",
+              text: "Die Packliste des Alpenvereins für die Hüttenübernachtung, vom Hüttenschlafsack bis zum Bargeld.",
+              marke: "Packliste · 34 Punkte",
+              knopf: "Zur Packliste",
+            },
             {
               pfad: "/ausruestung/groedel",
               titel: "Grödel für den Winter",
@@ -414,7 +429,7 @@ export default async function Startseite() {
               text: "2 oder 3 Liter, warum die Öffnung über die Reinigung entscheidet, und wie sie nicht verschimmelt.",
               marke: "Wasserrechner · 6 Trinkblasen",
             },
-          ]
+          ])
             .filter((k) => sichtbar(k.pfad))
             .map((k) => (
             <Link
@@ -426,7 +441,7 @@ export default async function Startseite() {
               <span className="mt-1.5 text-lg font-semibold group-hover:text-accent">{k.titel}</span>
               <span className="mt-2 leading-relaxed text-muted">{k.text}</span>
               <span className="mt-auto pt-4 text-sm font-medium text-accent">
-                Zum Vergleich <span aria-hidden>→</span>
+                {"knopf" in k ? k.knopf : "Zum Vergleich"} <span aria-hidden>→</span>
               </span>
             </Link>
           ))}

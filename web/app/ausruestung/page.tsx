@@ -5,6 +5,7 @@ import Packliste from "@/components/ausruestung/Packliste";
 import { PACKLISTE, PACKEN, QUELLEN } from "@/lib/ausruestung/packliste";
 import { titel, beschreibung } from "@/lib/meta";
 import { sichtbar } from "@/lib/ausruestung/freigabe";
+import { nachSaison, saison, SAISON_HINWEIS } from "@/lib/saison";
 import { jsonLd } from "@/lib/format";
 import { SITE } from "@/lib/site";
 
@@ -138,7 +139,7 @@ const GRUPPEN: { titel: string; text: string; pfade: string[] }[] = [
 ];
 
 export default function Ausruestung() {
-  const frei = SEITEN.filter((s) => sichtbar(s.pfad));
+  const frei = nachSaison(SEITEN.filter((s) => sichtbar(s.pfad)));
   const nach = (pfad: string) => frei.find((s) => s.pfad === pfad);
   const sichtbare = Array.from(
     new Set(PACKLISTE.flatMap((g) => g.posten.map((p) => p.pfad)).filter((p): p is string => Boolean(p) && sichtbar(p!))),
@@ -213,8 +214,9 @@ export default function Ausruestung() {
       <h2 id="vergleiche" className="mt-12 scroll-mt-6 text-2xl font-bold tracking-tight">
         Die Kaufberatungen
       </h2>
+      <p className="mt-2 max-w-3xl text-muted">{SAISON_HINWEIS[saison()]}</p>
       {GRUPPEN.map((g) => {
-        const seiten = g.pfade.map(nach).filter((s): s is (typeof SEITEN)[number] => Boolean(s));
+        const seiten = nachSaison(g.pfade.map(nach).filter((s): s is (typeof SEITEN)[number] => Boolean(s)));
         if (seiten.length === 0) return null;
         return (
           <section key={g.titel} className="mt-8">
