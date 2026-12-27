@@ -25,6 +25,7 @@ export const STAND: Record<string, string> = {
   "/ziele/wasserfaelle": "2026-12-27T16:30:00+01:00",
   "/ziele/hoehlen": "2026-12-27T16:30:00+01:00",
   "/ziele/aussichtstuerme": "2026-12-27T16:30:00+01:00",
+  "/wanderparkplaetze": "2026-12-27T18:20:00+01:00",
   "/ziele/gipfel": "2026-12-27T16:30:00+01:00",
   "/ausruestung": "2026-10-03T12:00:00+02:00",
   "/ausruestung/wanderstoecke": "2026-09-19T18:11:37+02:00",

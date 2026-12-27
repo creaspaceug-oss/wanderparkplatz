@@ -1,5 +1,6 @@
 import pg from "pg";
 import { cache } from "react";
+import { MIN_AUSSAGEN } from "@/lib/inhalt";
 
 // Ein Pool pro Prozess; im Dev-Modus über Hot Reloads hinweg wiederverwenden.
 const globalForPg = globalThis as unknown as { pgPool?: pg.Pool };
@@ -1121,6 +1122,55 @@ export const anzahlZiele = cache(async () =>
 
 export const anzahlWege = cache(async () =>
   (await q<{ n: number }>("SELECT count(*)::int AS n FROM trail WHERE eigene_seite"))[0].n,
+);
+
+export interface VerzeichnisZeile {
+  slug: string;
+  name: string;
+  kreis_name: string | null;
+  bl_name: string | null;
+  wege: number;
+}
+
+/**
+ * Das Verzeichnis aller Wanderparkplätze — Namensliste für die Blätterung.
+ *
+ * Nur indexierbare Plätze: Wer über diese Seiten kommt, soll keine Seite
+ * finden, die selbst nicht in den Index gehört. Sortiert wird nach Name und
+ * id, damit die Grenze zwischen zwei Blättern bei gleichen Namen feststeht
+ * und kein Platz zwischen den Seiten verschwindet.
+ */
+export const parkplaetzeBlatt = cache((versatz: number, anzahl: number) =>
+  q<VerzeichnisZeile>(
+    `SELECT p.slug, p.name, k.name AS kreis_name, b.name AS bl_name,
+            (SELECT count(*)::int FROM parkplatz_trail pt WHERE pt.parkplatz_id = p.id) AS wege
+       FROM parkplatz p
+       LEFT JOIN kreis k  ON k.id = p.kreis_id
+       LEFT JOIN bundesland b ON b.id = p.bundesland_id
+      WHERE p.aktiv AND p.aussagen >= ${MIN_AUSSAGEN}
+      ORDER BY p.name, p.id
+      LIMIT $2 OFFSET $1`,
+    [versatz, anzahl],
+  ),
+);
+
+export const anzahlParkplaetze = cache(async () =>
+  (
+    await q<{ n: number }>(
+      `SELECT count(*)::int AS n FROM parkplatz WHERE aktiv AND aussagen >= ${MIN_AUSSAGEN}`,
+    )
+  )[0].n,
+);
+
+/** Bestand je Bundesland für die Übersicht des Verzeichnisses. */
+export const parkplaetzeJeLand = cache(() =>
+  q<{ bl_name: string; bl_slug: string; n: number }>(
+    `SELECT b.name AS bl_name, b.slug AS bl_slug, count(*)::int AS n
+       FROM parkplatz p JOIN bundesland b ON b.id = p.bundesland_id
+      WHERE p.aktiv AND p.aussagen >= ${MIN_AUSSAGEN}
+      GROUP BY b.name, b.slug
+      ORDER BY n DESC, b.name`,
+  ),
 );
 
 /** Umfeld aller Parkplätze an einem Weg, je Kategorie und Name der nächste Eintrag. */

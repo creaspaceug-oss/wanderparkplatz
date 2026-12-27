@@ -87,12 +87,13 @@ export async function eintraege(typ: SitemapTyp): Promise<SitemapEintrag[]> {
         "SELECT max(aktualisiert) AS stand FROM parkplatz WHERE aktiv",
       );
       const DATENSEITEN = new Set([
-        "/", "/regionen", "/wanderwege", "/ziele", "/bundeslaender",
+        "/", "/wanderparkplaetze", "/regionen", "/wanderwege", "/ziele", "/bundeslaender",
         "/ziele/gipfel", "/ziele/burgen", "/ziele/hoehlen",
         "/ziele/aussichtstuerme", "/ziele/wasserfaelle",
       ]);
       return [
         { pfad: "/", frequenz: "weekly", gewicht: "1.0" },
+        { pfad: "/wanderparkplaetze", frequenz: "weekly", gewicht: "0.9" },
         { pfad: "/regionen", frequenz: "monthly", gewicht: "0.8" },
         { pfad: "/wanderwege", frequenz: "monthly", gewicht: "0.8" },
         { pfad: "/ziele", frequenz: "monthly", gewicht: "0.8" },

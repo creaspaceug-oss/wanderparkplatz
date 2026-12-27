@@ -43,6 +43,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <Link href="/suche" className="hover:text-foreground sm:hidden">
                 Suche
               </Link>
+              {/* Der Seitentyp, auf den das meiste Suchinteresse fällt, stand als
+                  einziger ohne Verzeichnis in der Navigation. */}
+              <Link href="/wanderparkplaetze" className="hover:text-foreground">
+                Parkplätze
+              </Link>
               <Link href="/regionen" className="hover:text-foreground">
                 Regionen
               </Link>
