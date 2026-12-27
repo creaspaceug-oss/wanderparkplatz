@@ -33,6 +33,7 @@ const VORNE: Record<Saison, string[]> = {
     "/ausruestung/wanderschuhe",
   ],
   uebergang: [
+    "/ausruestung/fernglas",
     "/ausruestung/regenjacke",
     "/ausruestung/regenhose",
     "/ausruestung/wanderschuhe",

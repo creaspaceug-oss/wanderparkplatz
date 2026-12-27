@@ -99,6 +99,11 @@ const SEITEN = [
     text: "Welche Filterkategorie Wald, Fels und Gletscher verlangen, warum Kategorie 4 am Steuer nicht erlaubt ist, und sechs Brillen — samt Berater.",
   },
   {
+    pfad: "/ausruestung/fernglas",
+    titel: "Fernglas",
+    text: "Was 8x42 bedeutet, wie man Austrittspupille und Dämmerungszahl selbst ausrechnet, was der NABU empfiehlt — und sechs Gläser nachgerechnet.",
+  },
+  {
     pfad: "/ausruestung/isomatte",
     titel: "Isomatte",
     text: "Was der R-Wert nach ASTM misst, warum es keine Umrechnung in Grad gibt, ob zwei Matten sich addieren — und sechs Modelle mit Rechner.",
@@ -132,9 +137,14 @@ const GRUPPEN: { titel: string; text: string; pfade: string[] }[] = [
     pfade: ["/ausruestung/huettentour", "/ausruestung/winterwandern"],
   },
   {
-    titel: "Wetter und Sonne",
-    text: "Was dich trocken hält, und was die Augen schützt.",
-    pfade: ["/ausruestung/regenjacke", "/ausruestung/regenhose", "/ausruestung/gamaschen", "/ausruestung/sonnenbrille"],
+    titel: "Regen und Wetter",
+    text: "Was dich trocken hält, von oben wie von unten.",
+    pfade: ["/ausruestung/regenjacke", "/ausruestung/regenhose", "/ausruestung/gamaschen"],
+  },
+  {
+    titel: "Sehen und beobachten",
+    text: "Was die Augen schützt, und was sie weiter sehen lässt.",
+    pfade: ["/ausruestung/sonnenbrille", "/ausruestung/fernglas"],
   },
   {
     titel: "Füße",

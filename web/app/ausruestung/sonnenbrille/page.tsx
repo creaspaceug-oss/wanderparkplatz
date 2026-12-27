@@ -759,6 +759,7 @@ export default async function Sonnenbrille() {
             ["/ausruestung/winterwandern", "Winterwandern: die ganze Ausrüstung", "Was außer der Brille in den Rucksack gehört."],
             ["/ausruestung/schneeschuhe", "Schneeschuhe im Vergleich", "Sechs Modelle und der Rechner für die Decklänge."],
             ["/ausruestung/groedel", "Grödel gegen Rutschen", "Für gefrorene Wege, auf denen Schneeschuhe zu viel sind."],
+            ["/ausruestung/fernglas", "Fernglas zur Naturbeobachtung", "Die andere Optik: was 8x42 bedeutet und wie man es nachrechnet."],
             ["/ausruestung", "Alle Ausrüstungsvergleiche", "Die Übersicht über alle Kaufberatungen."],
           ].map(([href, t, u]) => (
             <li key={href}>
