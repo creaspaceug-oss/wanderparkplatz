@@ -841,32 +841,66 @@ export interface Wanderprofil {
  * jedem der zwölf Kreise, die er streift, voll mitgezählt. Genannt wird
  * deshalb nur der längste Weg — mit dem Wort „Gesamtlänge“ daneben.
  */
-export const wanderprofil = cache((spalte: "kreis_id" | "ort_id", id: number) =>
-  one<Wanderprofil>(
-    `WITH p AS (SELECT id FROM parkplatz WHERE ${spalte === "kreis_id" ? "kreis_id" : "ort_id"} = $1 AND aktiv),
-          w AS (SELECT DISTINCT t.id, t.name, t.slug, t.netz, t.laenge_km, t.eigene_seite
-                  FROM p JOIN parkplatz_trail pt ON pt.parkplatz_id = p.id
-                         JOIN trail t ON t.id = pt.trail_id),
-          z AS (SELECT DISTINCT zi.id, zi.name, zi.slug, zi.art, zi.hoehe_m, zi.eigene_seite
-                  FROM p JOIN parkplatz_ziel pz ON pz.parkplatz_id = p.id
-                         JOIN ziel zi ON zi.id = pz.ziel_id)
-     SELECT (SELECT count(*) FROM w)::int AS wege,
-            (SELECT count(*) FROM w WHERE netz IN ('iwn','nwn'))::int AS fernwege,
-            (SELECT count(*) FROM z)::int AS ziele,
-            (SELECT count(*) FROM z WHERE art = 'gipfel')::int AS gipfel,
-            (SELECT count(*) FROM z WHERE art = 'burg')::int AS burg,
-            (SELECT count(*) FROM z WHERE art = 'wasserfall')::int AS wasserfall,
-            (SELECT count(*) FROM z WHERE art = 'hoehle')::int AS hoehle,
-            (SELECT count(*) FROM z WHERE art = 'turm')::int AS turm,
-            (SELECT name FROM w WHERE laenge_km IS NOT NULL ORDER BY laenge_km DESC LIMIT 1) AS laengster_name,
-            (SELECT round(laenge_km)::int FROM w WHERE laenge_km IS NOT NULL
-              ORDER BY laenge_km DESC LIMIT 1) AS laengster_km,
-            (SELECT name FROM z WHERE art = 'gipfel' AND hoehe_m IS NOT NULL
-              ORDER BY hoehe_m DESC LIMIT 1) AS hoechster_name,
-            (SELECT hoehe_m FROM z WHERE art = 'gipfel' AND hoehe_m IS NOT NULL
-              ORDER BY hoehe_m DESC LIMIT 1) AS hoechster_m`,
-    [id],
-  ),
+const PROFIL_SPALTE = {
+  kreis_id: "kreis_id",
+  ort_id: "ort_id",
+  bundesland_id: "bundesland_id",
+} as const;
+
+/**
+ * Längen, die der Netzstufe widersprechen, bleiben ungenannt.
+ *
+ * In OpenStreetMap trägt der „Kulturweg Leidersbach“ — als örtlicher Weg
+ * verschlagwortet — eine Länge von 4.512 Kilometern, und mehrere als
+ * „Abschnitt“ benannte Relationen führen die Länge der ganzen Route. Auf iwn
+ * und nwn lassen wir lange Werte zu: dort nennt der Satz sie als Gesamtlänge
+ * und sagt dazu, dass hier nur ein Abschnitt liegt. Bei lwn und rwn gibt es
+ * diese Lesart nicht — ein örtlicher Weg von tausend Kilometern ist schlicht
+ * falsch erfasst, und dann schweigt der Satz lieber.
+ */
+const LAENGE_PLAUSIBEL = `
+  laenge_km IS NOT NULL
+  AND NOT (netz = 'lwn' AND laenge_km > 50)
+  AND NOT (netz = 'rwn' AND laenge_km > 300)
+  AND NOT (netz IS NULL AND laenge_km > 300)`;
+
+/**
+ * Der gemeinsame Rumpf; `wo` bestimmt nur, welche Parkplätze zählen.
+ *
+ * Die Tabelle heißt hier `p`, weil IM_UMKREIS seine Spalten so qualifiziert;
+ * die Auswahl heißt deshalb `plaetze` und nicht wie früher ebenfalls `p`.
+ */
+const PROFIL_SQL = (wo: string) => `
+  WITH plaetze AS (SELECT p.id FROM parkplatz p WHERE ${wo}),
+       w AS (SELECT DISTINCT t.id, t.name, t.slug, t.netz, t.laenge_km, t.eigene_seite
+               FROM plaetze JOIN parkplatz_trail pt ON pt.parkplatz_id = plaetze.id
+                            JOIN trail t ON t.id = pt.trail_id),
+       z AS (SELECT DISTINCT zi.id, zi.name, zi.slug, zi.art, zi.hoehe_m, zi.eigene_seite
+               FROM plaetze JOIN parkplatz_ziel pz ON pz.parkplatz_id = plaetze.id
+                            JOIN ziel zi ON zi.id = pz.ziel_id)
+  SELECT (SELECT count(*) FROM w)::int AS wege,
+         (SELECT count(*) FROM w WHERE netz IN ('iwn','nwn'))::int AS fernwege,
+         (SELECT count(*) FROM z)::int AS ziele,
+         (SELECT count(*) FROM z WHERE art = 'gipfel')::int AS gipfel,
+         (SELECT count(*) FROM z WHERE art = 'burg')::int AS burg,
+         (SELECT count(*) FROM z WHERE art = 'wasserfall')::int AS wasserfall,
+         (SELECT count(*) FROM z WHERE art = 'hoehle')::int AS hoehle,
+         (SELECT count(*) FROM z WHERE art = 'turm')::int AS turm,
+         (SELECT name FROM w WHERE ${LAENGE_PLAUSIBEL} ORDER BY laenge_km DESC LIMIT 1) AS laengster_name,
+         (SELECT round(laenge_km)::int FROM w WHERE ${LAENGE_PLAUSIBEL}
+           ORDER BY laenge_km DESC LIMIT 1) AS laengster_km,
+         (SELECT name FROM z WHERE art = 'gipfel' AND hoehe_m IS NOT NULL
+           ORDER BY hoehe_m DESC LIMIT 1) AS hoechster_name,
+         (SELECT hoehe_m FROM z WHERE art = 'gipfel' AND hoehe_m IS NOT NULL
+           ORDER BY hoehe_m DESC LIMIT 1) AS hoechster_m`;
+
+export const wanderprofil = cache((spalte: keyof typeof PROFIL_SPALTE, id: number) =>
+  one<Wanderprofil>(PROFIL_SQL(`p.${PROFIL_SPALTE[spalte]} = $1 AND p.aktiv`), [id]),
+);
+
+/** Dasselbe Profil für eine Wanderregion, die über einen Umkreis definiert ist. */
+export const wanderprofilUmkreis = cache((lat: number, lon: number, radiusKm: number) =>
+  one<Wanderprofil>(PROFIL_SQL(IM_UMKREIS("$1", "$2", "$3")), [lat, lon, radiusKm]),
 );
 
 /** Umfeld aller Parkplätze der Region, je Kategorie und Name der nächste Eintrag. */
@@ -1162,12 +1196,18 @@ export const anzahlParkplaetze = cache(async () =>
   )[0].n,
 );
 
-/** Bestand je Bundesland für die Übersicht des Verzeichnisses. */
+/**
+ * Bestand je Bundesland für die Übersicht des Verzeichnisses.
+ *
+ * Gezählt wird der ganze Bestand, nicht nur der indexierbare Teil: Die Zahl
+ * steht neben einem Verweis auf die Bundeslandseite und muss die beschreiben,
+ * auf der sie landet — sonst nennt der Hub für Bayern 852 und die Zielseite 940.
+ */
 export const parkplaetzeJeLand = cache(() =>
   q<{ bl_name: string; bl_slug: string; n: number }>(
     `SELECT b.name AS bl_name, b.slug AS bl_slug, count(*)::int AS n
        FROM parkplatz p JOIN bundesland b ON b.id = p.bundesland_id
-      WHERE p.aktiv AND p.aussagen >= ${MIN_AUSSAGEN}
+      WHERE p.aktiv
       GROUP BY b.name, b.slug
       ORDER BY n DESC, b.name`,
   ),

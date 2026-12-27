@@ -12,11 +12,13 @@ import ZieleListe from "@/components/ZieleListe";
 import Umfeld from "@/components/Umfeld";
 import {
   parkplaetzeIn, alleSlugs, wanderwegeImLand, zieleImLand, umfeldImLand, oepnvFuerRegion,
+  wanderprofil,
 } from "@/lib/db";
 import { bundeslandBySlug, kreiseIn } from "@/lib/queries";
 import { nf } from "@/lib/format";
-import { titel, beschreibung } from "@/lib/meta";
+import { titelVariante, beschreibung } from "@/lib/meta";
 import { landDativ, landDativGross } from "@/lib/regionen";
+import { wanderSaetze, WANDERN_VORBEHALT } from "@/lib/wandern";
 
 export const revalidate = 604800;
 
@@ -30,10 +32,25 @@ export async function generateMetadata({
   const { slug } = await params;
   const bl = await bundeslandBySlug(slug);
   if (!bl) return { title: "Bundesland nicht gefunden" };
+  const wo = landDativ(bl.name);
+  const p = await wanderprofil("bundesland_id", bl.id);
   return {
-    title: titel(`Wanderparkplätze ${landDativ(bl.name)} (${nf.format(bl.poi_count)})`),
+    title: titelVariante(
+      p && p.wege > 1
+        ? `Wanderparkplätze ${wo}: ${nf.format(p.wege)} Wanderwege`
+        : `Wanderparkplätze ${wo} (${nf.format(bl.poi_count)})`,
+      `Wanderparkplätze ${wo} (${nf.format(bl.poi_count)})`,
+      `Wanderparkplätze ${wo}`,
+    ),
     description: beschreibung(
-      `Alle ${nf.format(bl.poi_count)} Wanderparkplätze ${landDativ(bl.name)}: Wanderwege ab dem Platz, Stellplätze, Gebühren und Untergrund — nach Landkreisen geordnet.`,
+      `Wandern ${wo}: ` +
+        (bl.poi_count === 1
+          ? "ein Wanderparkplatz"
+          : `${nf.format(bl.poi_count)} Wanderparkplätze`) +
+        ` als Ausgangspunkt` +
+        (p && p.wege > 0 ? `, ${nf.format(p.wege)} markierte Wanderwege` : "") +
+        (p && p.ziele > 0 ? ` und ${nf.format(p.ziele)} Ziele in Reichweite` : "") +
+        `. Nach Landkreisen geordnet.`,
     ),
     alternates: { canonical: `/bundesland/${bl.slug}` },
   };
@@ -44,16 +61,21 @@ export default async function BundeslandSeite({ params }: PageProps<"/bundesland
   const bl = await bundeslandBySlug(slug);
   if (!bl) notFound();
 
-  const [kreise, top, wege, ziele, umfeld, ohneAuto] = await Promise.all([
+  const [kreise, top, wege, ziele, umfeld, ohneAuto, profil] = await Promise.all([
     kreiseIn(bl.id),
     parkplaetzeIn("bundesland_id", bl.id, 40),
     wanderwegeImLand(bl.id, 16),
     zieleImLand(bl.id, 12),
     umfeldImLand(bl.id),
     oepnvFuerRegion("bundesland_id", bl.id),
+    wanderprofil("bundesland_id", bl.id),
   ]);
 
   const kostenfrei = top.filter((p) => p.gebuehr === false).length;
+  // Die Listen sind gekappt; gezählt wird der Bestand, nicht die Liste.
+  const wegeGesamt = profil?.wege ?? wege.length;
+  const zieleGesamt = profil?.ziele ?? ziele.length;
+  const saetze = wanderSaetze(profil, bl.poi_count, landDativ(bl.name));
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -81,11 +103,11 @@ export default async function BundeslandSeite({ params }: PageProps<"/bundesland
               ? ` Unter den ausführlich erfassten ${kostenfrei === 1 ? "ist einer" : `sind ${nf.format(kostenfrei)}`} nachweislich kostenfrei.`
               : "")}
         </p>
-        {wege.length > 0 && (
+        {wegeGesamt > 0 && (
           <p>
-            {`Ab diesen Parkplätzen ${wege.length === 1 ? "führt ein markierter Wanderweg" : `führen ${nf.format(wege.length)} markierte Wanderwege`} weiter` +
-              (ziele.length
-                ? `, und ${ziele.length === 1 ? "ein Wanderziel liegt" : `${nf.format(ziele.length)} Wanderziele liegen`} in Reichweite`
+            {`Ab diesen Parkplätzen ${wegeGesamt === 1 ? "führt ein markierter Wanderweg" : `führen ${nf.format(wegeGesamt)} markierte Wanderwege`} weiter` +
+              (zieleGesamt
+                ? `, und ${zieleGesamt === 1 ? "ein Wanderziel liegt" : `${nf.format(zieleGesamt)} Wanderziele liegen`} in Reichweite`
                 : "") +
               "."}
           </p>
@@ -99,8 +121,8 @@ export default async function BundeslandSeite({ params }: PageProps<"/bundesland
             eintraege={[
               ["Wanderparkplätze", nf.format(bl.poi_count)],
               ["Landkreise", kreise.length ? nf.format(kreise.length) : null],
-              ["Markierte Wanderwege", wege.length ? nf.format(wege.length) : null],
-              ["Wanderziele", ziele.length ? nf.format(ziele.length) : null],
+              ["Markierte Wanderwege", wegeGesamt ? nf.format(wegeGesamt) : null],
+              ["Wanderziele", zieleGesamt ? nf.format(zieleGesamt) : null],
             ]}
           />
 
@@ -112,12 +134,29 @@ export default async function BundeslandSeite({ params }: PageProps<"/bundesland
         </aside>
 
         <div className="order-2 space-y-6 lg:order-1">
+          {saetze.length > 0 && (
+            <Block titel={`Wandern ${landDativ(bl.name)}`} fussnote={WANDERN_VORBEHALT}>
+              <div className="space-y-3 leading-relaxed">
+                {saetze.map((t) => (
+                  <p key={t}>{t}</p>
+                ))}
+              </div>
+            </Block>
+          )}
+
           <Block titel={`Ausführlich erfasste Wanderparkplätze ${landDativ(bl.name)}`}>
             <ParkplatzListe items={top} />
           </Block>
 
           {wege.length > 0 && (
-            <Block titel={`Wanderwege ${landDativ(bl.name)}`}>
+            <Block
+              titel={`Wanderwege ${landDativ(bl.name)}`}
+              fussnote={
+                wegeGesamt > wege.length
+                  ? `Angezeigt sind ${nf.format(wege.length)} von ${nf.format(wegeGesamt)} Wegen — die mit den meisten Parkplätzen am Weg.`
+                  : undefined
+              }
+            >
               <WegeListe items={wege} maxSichtbar={10} />
             </Block>
           )}
@@ -125,7 +164,10 @@ export default async function BundeslandSeite({ params }: PageProps<"/bundesland
           {ziele.length > 0 && (
             <Block
               titel={`Wanderziele ${landDativ(bl.name)}`}
-              fussnote="Luftlinie ab dem nächstgelegenen Parkplatz."
+              fussnote={
+                `${zieleGesamt > ziele.length ? `Angezeigt sind ${nf.format(ziele.length)} von ${nf.format(zieleGesamt)} Zielen. ` : ""}` +
+                `Luftlinie ab dem nächstgelegenen Parkplatz.`
+              }
             >
               <ZieleListe items={ziele} />
             </Block>
