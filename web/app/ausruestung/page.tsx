@@ -99,6 +99,11 @@ const SEITEN = [
     text: "Welche Filterkategorie Wald, Fels und Gletscher verlangen, warum Kategorie 4 am Steuer nicht erlaubt ist, und sechs Brillen — samt Berater.",
   },
   {
+    pfad: "/ausruestung/isomatte",
+    titel: "Isomatte",
+    text: "Was der R-Wert nach ASTM misst, warum es keine Umrechnung in Grad gibt, ob zwei Matten sich addieren — und sechs Modelle mit Rechner.",
+  },
+  {
     pfad: "/ausruestung/groedel",
     titel: "Grödel",
     text: "Wann Grödel reichen und wann es Steigeisen braucht, welche Größe passt, und sechs Grödel von Snowline bis Kahtoola.",
@@ -144,7 +149,7 @@ const GRUPPEN: { titel: string; text: string; pfade: string[] }[] = [
   {
     titel: "Sicherheit und Übernachtung",
     text: "Wenn es dunkel wird, etwas passiert oder du auf der Hütte bleibst.",
-    pfade: ["/ausruestung/stirnlampe", "/ausruestung/erste-hilfe-set", "/ausruestung/huettenschlafsack"],
+    pfade: ["/ausruestung/stirnlampe", "/ausruestung/erste-hilfe-set", "/ausruestung/huettenschlafsack", "/ausruestung/isomatte"],
   },
 ];
 

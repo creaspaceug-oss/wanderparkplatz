@@ -133,6 +133,7 @@ export default function Huettentour() {
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {[
             ["/ausruestung/huettenschlafsack", "Hüttenschlafsack", "Seide, Baumwolle oder Mikrofaser — und was Bettwanzen damit zu tun haben."],
+            ["/ausruestung/isomatte", "Isomatte", "Was der R-Wert misst — und warum ihn niemand in Grad umrechnen kann."],
             ["/ausruestung/wanderrucksack", "Wanderrucksack", "Wie viel Liter, Rückenlänge messen, Damen- und Herrenmodelle."],
             ["/ausruestung/wanderschuhe", "Wanderschuhe", "Welche Kategorie das Gelände verlangt."],
             ["/ausruestung/wasserfilter", "Wasserfilter", "Wenn unterwegs aus Quellen geschöpft wird."],

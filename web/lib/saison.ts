@@ -40,6 +40,7 @@ const VORNE: Record<Saison, string[]> = {
   ],
   sommer: [
     "/ausruestung/trinkblase",
+    "/ausruestung/isomatte",
     "/ausruestung/wasserfilter",
     "/ausruestung/huettentour",
     "/ausruestung/wandersocken",
