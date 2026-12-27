@@ -14,11 +14,13 @@ import { bruecke, hoechsterGipfel, fernweg } from "@/lib/ausruestung/bruecke";
 import SammlungLd from "@/components/SammlungLd";
 import {
   parkplaetzeIn, alleSlugs, wanderwegeImKreis, zieleImKreis, umfeldImKreis, oepnvFuerRegion,
+  wanderprofil,
 } from "@/lib/db";
 import { kreisBySlug, orteIn, nachbarKreise } from "@/lib/queries";
 import { nf } from "@/lib/format";
 import { kreisTitel, kreisDativ, kreisNominativ } from "@/lib/regionen";
-import { titel, beschreibung } from "@/lib/meta";
+import { titelVariante, beschreibung } from "@/lib/meta";
+import { wanderSaetze, WANDERN_VORBEHALT } from "@/lib/wandern";
 import { VORRENDERN } from "@/lib/vorrendern";
 
 /** Obergrenze je Kreisseite; darüber wird auf die Ortsseiten verwiesen. */
@@ -35,10 +37,24 @@ export async function generateMetadata({ params }: PageProps<"/kreis/[slug]">): 
   const { slug } = await params;
   const k = await kreisBySlug(slug);
   if (!k) return { title: "Landkreis nicht gefunden" };
+  // Gesucht wird beides: "wanderparkplätze odenwald" steht auf Position 6,
+  // "wandern wetterau" auf 13 bis 25. Der Titel behält den stärkeren Begriff
+  // vorn und nennt dahinter die Wege, die Beschreibung führt mit "Wandern".
+  const wo = kreisDativ(k.name, k.typ);
+  const p = await wanderprofil("kreis_id", k.id);
   return {
-    title: titel(`Wanderparkplätze ${kreisDativ(k.name, k.typ)} (${nf.format(k.poi_count)})`),
+    title: titelVariante(
+      p && p.wege > 1
+        ? `Wanderparkplätze ${wo}: ${nf.format(p.wege)} Wanderwege`
+        : `Wanderparkplätze ${wo} (${nf.format(k.poi_count)})`,
+      `Wanderparkplätze ${wo} (${nf.format(k.poi_count)})`,
+      `Wanderparkplätze ${wo}`,
+    ),
     description: beschreibung(
-      `Alle ${nf.format(k.poi_count)} Wanderparkplätze ${kreisDativ(k.name, k.typ)} (${k.bl_name}): Wanderwege ab dem Platz, Stellplätze, Gebühren und Anfahrt.`,
+      `Wandern ${wo}: ${nf.format(k.poi_count)} Wanderparkplätze als Ausgangspunkt` +
+        (p && p.wege > 0 ? `, ${nf.format(p.wege)} markierte Wanderwege` : "") +
+        (p && p.ziele > 0 ? ` und ${nf.format(p.ziele)} Ziele in Reichweite` : "") +
+        `. Mit Gebühren und Anfahrt.`,
     ),
     alternates: { canonical: `/kreis/${k.slug}` },
   };
@@ -49,7 +65,7 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
   const k = await kreisBySlug(slug);
   if (!k) notFound();
 
-  const [orte, plaetze, nachbarn, wege, ziele, umfeld, ohneAuto] = await Promise.all([
+  const [orte, plaetze, nachbarn, wege, ziele, umfeld, ohneAuto, profil] = await Promise.all([
     orteIn(k.id),
     parkplaetzeIn("kreis_id", k.id, MAX_LISTE),
     nachbarKreise(k.id, k.bundesland_id!, 8),
@@ -57,7 +73,12 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
     zieleImKreis(k.id, 12),
     umfeldImKreis(k.id),
     oepnvFuerRegion("kreis_id", k.id),
+    wanderprofil("kreis_id", k.id),
   ]);
+  const saetze = wanderSaetze(profil, k.poi_count, kreisDativ(k.name, k.typ));
+  // Die Listen zeigen eine Auswahl; gezählt wird der ganze Bestand.
+  const wegeGesamt = profil?.wege ?? wege.length;
+  const zieleGesamt = profil?.ziele ?? ziele.length;
 
   const kostenfrei = plaetze.filter((p) => p.gebuehr === false).length;
 
@@ -95,11 +116,11 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
               ? ` ${nf.format(kostenfrei)} ${kostenfrei === 1 ? "Platz ist" : "Plätze sind"} nachweislich kostenfrei.`
               : "")}
         </p>
-        {wege.length > 0 && (
+        {wegeGesamt > 0 && (
           <p>
-            {`Ab diesen Parkplätzen ${wege.length === 1 ? "führt ein markierter Wanderweg" : `führen ${nf.format(wege.length)} markierte Wanderwege`} weiter` +
-              (ziele.length
-                ? `, und ${ziele.length === 1 ? "ein Wanderziel liegt" : `${nf.format(ziele.length)} Wanderziele liegen`} in Reichweite`
+            {`Ab diesen Parkplätzen ${wegeGesamt === 1 ? "führt ein markierter Wanderweg" : `führen ${nf.format(wegeGesamt)} markierte Wanderwege`} weiter` +
+              (zieleGesamt
+                ? `, und ${zieleGesamt === 1 ? "ein Wanderziel liegt" : `${nf.format(zieleGesamt)} Wanderziele liegen`} in Reichweite`
                 : "") +
               "."}
           </p>
@@ -114,8 +135,8 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
               ["Wanderparkplätze", nf.format(k.poi_count)],
               ["davon kostenfrei", kostenfrei > 0 ? nf.format(kostenfrei) : null],
               ["Orte mit Bestand", orte.length ? nf.format(orte.length) : null],
-              ["Markierte Wanderwege", wege.length ? nf.format(wege.length) : null],
-              ["Wanderziele", ziele.length ? nf.format(ziele.length) : null],
+              ["Markierte Wanderwege", wegeGesamt ? nf.format(wegeGesamt) : null],
+              ["Wanderziele", zieleGesamt ? nf.format(zieleGesamt) : null],
               ["Bundesland", k.bl_name ?? null],
             ]}
           />
@@ -137,6 +158,16 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
         </aside>
 
         <div className="order-2 space-y-6 lg:order-1">
+          {saetze.length > 0 && (
+            <Block titel={`Wandern ${kreisDativ(k.name, k.typ)}`} fussnote={WANDERN_VORBEHALT}>
+              <div className="space-y-3 leading-relaxed">
+                {saetze.map((t) => (
+                  <p key={t}>{t}</p>
+                ))}
+              </div>
+            </Block>
+          )}
+
           <Block
             titel={`${plaetze.length >= MAX_LISTE ? "Wanderparkplätze" : "Alle Wanderparkplätze"} ${kreisDativ(k.name, k.typ)}`}
             einleitung={
@@ -155,7 +186,14 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
           )}
 
           {wege.length > 0 && (
-            <Block titel={`Wanderwege ${kreisDativ(k.name, k.typ)}`}>
+            <Block
+              titel={`Wanderwege ${kreisDativ(k.name, k.typ)}`}
+              fussnote={
+                wegeGesamt > wege.length
+                  ? `Angezeigt sind ${nf.format(wege.length)} von ${nf.format(wegeGesamt)} Wegen — zuerst die weiträumig markierten, dann die nächstgelegenen.`
+                  : undefined
+              }
+            >
               <WegeListe items={wege} maxSichtbar={10} />
             </Block>
           )}
@@ -163,7 +201,11 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
           {ziele.length > 0 && (
             <Block
               titel={`Wanderziele ${kreisDativ(k.name, k.typ)}`}
-              fussnote="Luftlinie ab dem nächstgelegenen Parkplatz."
+              fussnote={
+                zieleGesamt > ziele.length
+                  ? `Angezeigt sind ${nf.format(ziele.length)} von ${nf.format(zieleGesamt)} Zielen. Luftlinie ab dem nächstgelegenen Parkplatz.`
+                  : "Luftlinie ab dem nächstgelegenen Parkplatz."
+              }
             >
               <ZieleListe items={ziele} />
             </Block>

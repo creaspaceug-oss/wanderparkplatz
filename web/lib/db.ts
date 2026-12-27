@@ -812,6 +812,62 @@ export const wanderwegeImOrt = wegeInRegion("ort_id");
 export const wanderwegeImKreis = wegeInRegion("kreis_id");
 export const wanderwegeImLand = wegeInRegion("bundesland_id");
 
+/** Zahlen für den Abschnitt „Wandern in …“ einer Region. */
+export interface Wanderprofil {
+  wege: number;
+  fernwege: number;
+  ziele: number;
+  gipfel: number;
+  burg: number;
+  wasserfall: number;
+  hoehle: number;
+  turm: number;
+  laengster_name: string | null;
+  laengster_km: number | null;
+  hoechster_name: string | null;
+  hoechster_m: number | null;
+}
+
+/**
+ * Wege und Ziele einer Region, vollständig gezählt.
+ *
+ * Die Listen auf der Seite sind gekappt — sechzehn Wege, zwölf Ziele —, und
+ * eine Zahl, die auf eine Kappung hereinfällt, wäre falsch. Deshalb zählt
+ * diese Abfrage ungekappt.
+ *
+ * Bewusst ohne Kilometersumme: laenge_km ist die Gesamtlänge der Relation,
+ * nicht ihr Anteil im Kreis. Ein Fernwanderweg von 320 Kilometern würde in
+ * jedem der zwölf Kreise, die er streift, voll mitgezählt. Genannt wird
+ * deshalb nur der längste Weg — mit dem Wort „Gesamtlänge“ daneben.
+ */
+export const wanderprofil = cache((spalte: "kreis_id" | "ort_id", id: number) =>
+  one<Wanderprofil>(
+    `WITH p AS (SELECT id FROM parkplatz WHERE ${spalte === "kreis_id" ? "kreis_id" : "ort_id"} = $1 AND aktiv),
+          w AS (SELECT DISTINCT t.id, t.name, t.slug, t.netz, t.laenge_km, t.eigene_seite
+                  FROM p JOIN parkplatz_trail pt ON pt.parkplatz_id = p.id
+                         JOIN trail t ON t.id = pt.trail_id),
+          z AS (SELECT DISTINCT zi.id, zi.name, zi.slug, zi.art, zi.hoehe_m, zi.eigene_seite
+                  FROM p JOIN parkplatz_ziel pz ON pz.parkplatz_id = p.id
+                         JOIN ziel zi ON zi.id = pz.ziel_id)
+     SELECT (SELECT count(*) FROM w)::int AS wege,
+            (SELECT count(*) FROM w WHERE netz IN ('iwn','nwn'))::int AS fernwege,
+            (SELECT count(*) FROM z)::int AS ziele,
+            (SELECT count(*) FROM z WHERE art = 'gipfel')::int AS gipfel,
+            (SELECT count(*) FROM z WHERE art = 'burg')::int AS burg,
+            (SELECT count(*) FROM z WHERE art = 'wasserfall')::int AS wasserfall,
+            (SELECT count(*) FROM z WHERE art = 'hoehle')::int AS hoehle,
+            (SELECT count(*) FROM z WHERE art = 'turm')::int AS turm,
+            (SELECT name FROM w WHERE laenge_km IS NOT NULL ORDER BY laenge_km DESC LIMIT 1) AS laengster_name,
+            (SELECT round(laenge_km)::int FROM w WHERE laenge_km IS NOT NULL
+              ORDER BY laenge_km DESC LIMIT 1) AS laengster_km,
+            (SELECT name FROM z WHERE art = 'gipfel' AND hoehe_m IS NOT NULL
+              ORDER BY hoehe_m DESC LIMIT 1) AS hoechster_name,
+            (SELECT hoehe_m FROM z WHERE art = 'gipfel' AND hoehe_m IS NOT NULL
+              ORDER BY hoehe_m DESC LIMIT 1) AS hoechster_m`,
+    [id],
+  ),
+);
+
 /** Umfeld aller Parkplätze der Region, je Kategorie und Name der nächste Eintrag. */
 // Spalten qualifizieren: parkplatz und parkplatz_nearby haben beide eine
 // Spalte "name".

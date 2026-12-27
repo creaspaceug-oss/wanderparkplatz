@@ -98,7 +98,7 @@ export function bruecke(d: BrueckenDaten, jetzt = new Date()): Bruecke {
     const l = d.lat != null && d.lon != null ? licht(d.lat, d.lon, jetzt) : null;
     const saetze = [
       hoch
-        ? `Der ${hoch.name} misst ${nf.format(hoch.hoehe_m)} Meter — oben kann Schnee liegen, wenn unten keiner liegt.`
+        ? `Der höchste Punkt in Reichweite misst ${nf.format(hoch.hoehe_m)} Meter: ${hoch.name}. Oben kann Schnee liegen, wenn unten keiner liegt.`
         : null,
       l
         ? `Mitte ${l.monat} geht die Sonne hier um ${l.unter} Uhr unter, dunkel ist es ab ${l.dunkel} Uhr.`
