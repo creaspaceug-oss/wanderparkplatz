@@ -14,6 +14,8 @@ import Umfeld from "@/components/Umfeld";
 import Block from "@/components/Block";
 import Karte from "@/components/Karte";
 import Faktenkarte from "@/components/Faktenkarte";
+import AusruestungHinweis from "@/components/AusruestungHinweis";
+import { bruecke, hoechsterGipfel, fernweg } from "@/lib/ausruestung/bruecke";
 import WegeListe from "@/components/WegeListe";
 import ZieleListe from "@/components/ZieleListe";
 import { ortstext } from "@/lib/ortstext";
@@ -105,6 +107,15 @@ export default async function OrtSeite({ params }: PageProps<"/ort/[slug]">) {
               ["Bundesland", o.bl_name ?? null],
               ["Einwohner", o.einwohner ? nf.format(o.einwohner) : null],
             ]}
+          />
+
+          <AusruestungHinweis
+            {...bruecke({
+              lat: o.lat,
+              lon: o.lon,
+              gipfel: hoechsterGipfel(ziele),
+              fernweg: fernweg(wege),
+            })}
           />
         </aside>
 

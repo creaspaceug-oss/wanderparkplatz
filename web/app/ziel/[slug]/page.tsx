@@ -16,6 +16,8 @@ import Umfeld from "@/components/Umfeld";
 import Block from "@/components/Block";
 import Karte from "@/components/Karte";
 import Faktenkarte from "@/components/Faktenkarte";
+import AusruestungHinweis from "@/components/AusruestungHinweis";
+import { bruecke, fernweg } from "@/lib/ausruestung/bruecke";
 import { zieltext } from "@/lib/detailtext";
 
 export const revalidate = 604800;
@@ -173,6 +175,12 @@ export default async function ZielSeite({ params }: PageProps<"/ziel/[slug]">) {
               ["Landkreis", z.kreis_name ?? null],
               ["Bundesland", z.bl_name ?? null],
             ]}
+          />
+
+          {/* Ohne Gipfelsatz: Name und Höhe stehen hier schon in der
+              Überschrift und in den Daten darüber. */}
+          <AusruestungHinweis
+            {...bruecke({ lat: z.lat, lon: z.lon, fernweg: fernweg(wege) })}
           />
         </aside>
 

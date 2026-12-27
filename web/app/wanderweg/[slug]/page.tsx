@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import AusruestungHinweis from "@/components/AusruestungHinweis";
+import { bruecke, hoechsterGipfel, fernweg } from "@/lib/ausruestung/bruecke";
 import ParkplatzListe from "@/components/ParkplatzListe";
 import Brotkrumen from "@/components/Brotkrumen";
 import {
@@ -160,16 +161,14 @@ export default async function WanderwegSeite({ params }: PageProps<"/wanderweg/[
             </Block>
           )}
 
-          {t.netz === "iwn" || t.netz === "nwn" ? (
-            <AusruestungHinweis
-              titel="Mehrtägig unterwegs"
-              text="Auf einem Fernwanderweg stellt sich die Frage nach der Hüttenübernachtung. Unsere Packliste für die Hüttentour folgt der des Alpenvereins — vom Hüttenschlafsack bis zum Bargeld."
-              href="/ausruestung/huettentour"
-              verweis="Zur Hüttentour-Packliste"
-            />
-          ) : (
-            <AusruestungHinweis />
-          )}
+          <AusruestungHinweis
+            {...bruecke({
+              lat: plaetze[0]?.lat,
+              lon: plaetze[0]?.lon,
+              gipfel: hoechsterGipfel(ziele),
+              fernweg: fernweg([t]),
+            })}
+          />
         </aside>
 
         <div className="order-2 space-y-6 lg:order-1">

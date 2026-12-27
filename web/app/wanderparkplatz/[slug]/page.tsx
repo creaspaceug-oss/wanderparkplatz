@@ -6,6 +6,7 @@ import {
   bildZumPlatz,
 } from "@/lib/db";
 import { beschreibung, metaBeschreibung } from "@/lib/beschreibung";
+import { bruecke, hoechsterGipfel, fernweg } from "@/lib/ausruestung/bruecke";
 import { jsonLd, km, gebuehrText } from "@/lib/format";
 import { titelVariante } from "@/lib/meta";
 import CommonsBild from "@/components/CommonsBild";
@@ -283,7 +284,14 @@ export default async function Detailseite({ params }: PageProps<"/wanderparkplat
             )}
           </section>
 
-          <AusruestungHinweis />
+          <AusruestungHinweis
+            {...bruecke({
+              lat: p.lat,
+              lon: p.lon,
+              gipfel: hoechsterGipfel(ziele),
+              fernweg: fernweg(trails),
+            })}
+          />
 
         </aside>
 
