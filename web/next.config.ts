@@ -37,6 +37,31 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Sitemaps: Vercel liefert sie als statische Dateien aus und hängt dabei
+      // anhand der .xml-Endung ein Content-Disposition an — beim Index sogar
+      // mit filename, und der Content-Type verliert sein charset. Lokal
+      // passiert das nicht; es ist eine Eigenheit der Auslieferung.
+      //
+      // Die Search Console meldet seit dem 12.09.2026 "Sitemap konnte nicht
+      // abgerufen werden", obwohl der Live-Test der URL-Prüfung die Datei
+      // problemlos holt und alle neun Dateien gültig sind. Ein Beleg, dass es
+      // an diesen Kopfzeilen liegt, fehlt — sie sind nur das Einzige, was in
+      // der Auslieferung von der Norm abweicht. Hier stehen sie wieder so, wie
+      // die Routen sie selbst setzen.
+      {
+        source: "/sitemap.xml",
+        headers: [
+          { key: "Content-Type", value: "application/xml; charset=utf-8" },
+          { key: "Content-Disposition", value: "inline" },
+        ],
+      },
+      {
+        source: "/sitemaps/:datei",
+        headers: [
+          { key: "Content-Type", value: "application/xml; charset=utf-8" },
+          { key: "Content-Disposition", value: "inline" },
+        ],
+      },
     ];
   },
 };
