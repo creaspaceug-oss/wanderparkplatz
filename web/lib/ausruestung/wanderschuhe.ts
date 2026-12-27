@@ -263,6 +263,11 @@ export const FRAGEN: { frage: string; antwort: string }[] = [
       "Der Deutsche Alpenverein teilt in vier Stufen ein: A für leichte Schuhe auf Wanderwegen, B für klassische Wanderstiefel im Mittelgebirge und auf einfachen Bergwegen, C für alpines Gelände und bedingt steigeisenfeste Stiefel, D für extreme Touren. Ab Kategorie B sollten die Schuhe einen hohen Schaft und eine mehrzonige Schnürung haben.",
   },
   {
+    frage: "Welche Wanderschuhe sind Testsieger?",
+    antwort:
+      "Bei der französischen Verbraucherzeitschrift Que choisir gewann der Salomon X Ultra 4 GTX den Test leichter Wanderschuhe: guter Halt, bequem, beim Durchqueren eines Bachs trocken. Die Stiftung Warentest prüfte 2022 zehn Wanderschuhe und vergab zweimal „sehr gut“, nennt die Einzelnoten aber nur hinter der Bezahlschranke. Einen Testsieger für alle gibt es ohnehin nicht, weil die passende Kategorie vom Gelände abhängt und die Passform vom eigenen Fuß.",
+  },
+  {
     frage: "Sind wasserdichte Wanderschuhe wirklich dicht?",
     antwort:
       "Im Praxistest ja, im Labor nicht unbedingt. Bei den leichten Schuhen, die Que choisir prüfte, blieben im Praxistest alle bei einer Bachdurchquerung trocken; im Labortest durch hohes, nasses Gras drang beim Testsieger nach 15 Minuten Feuchtigkeit ein, beim Zweitplatzierten nach zehn. Im Warentest-Feld von 2022 blieben einige Schuhe sechs Stunden im Wasserbad dicht, andere waren deutlich früher durchfeuchtet.",

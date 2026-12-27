@@ -29,19 +29,25 @@ import { SITE } from "@/lib/site";
 export const revalidate = 3600;
 
 const PFAD = "/ausruestung/wanderschuhe";
-const TITEL = "Wanderschuhe: Welche Kategorie du brauchst, was die Tests zeigen — und sechs Schuhe für Damen und Herren";
+/*
+ * Gesucht wird mit Kaufabsicht, und die Seite hat zwei Pfunde, mit denen
+ * sie wuchern kann: die Kategorien A bis D nach dem Alpenverein und zwei
+ * ausgewertete Tests. Der alte Titel zählte Kapitel auf und war 104 Zeichen
+ * lang, die Beschreibung 187 — abgeschnitten wird bei 158.
+ */
+const TITEL = "Wanderschuhe: welche Kategorie zu dir passt — und was die Tests über die Dichtigkeit sagen";
 
 export const metadata: Metadata = {
-  title: titel("Wanderschuhe Test: Damen, Herren, Kategorien im Vergleich"),
+  title: titel("Wanderschuhe im Vergleich: Kategorie A–C, Damen und Herren"),
   description: beschreibung(
-    "Welche Wanderschuh-Kategorie zu deinem Gelände passt, was Stiftung Warentest und Que choisir über Dichtigkeit fanden, Anprobe, breite Füße, PFAS — mit Kategorie-Berater und sechs Schuhen.",
+    "Welche Wanderschuh-Kategorie zu deinem Gelände passt und was zwei Tests über die Dichtigkeit ergaben. Sechs Schuhe für Damen und Herren im Vergleich.",
   ),
   alternates: { canonical: PFAD },
 };
 
 const KAPITEL: [string, string][] = [
-  ["berater", "Welche Kategorie brauchst du?"],
-  ["test", "Wanderschuhe im Test"],
+  ["berater", "Kategorie A, B oder C — welche brauchst du?"],
+  ["test", "Wanderschuhe im Test: Wer ist Testsieger?"],
   ["wasserdicht", "Wasserdicht — mit Einschränkung"],
   ["schaft", "Halbschuh oder halbhoher Schaft"],
   ["passform", "Die Anprobe entscheidet"],
@@ -164,6 +170,14 @@ export default async function Wanderschuhe() {
           der Grund, warum die Frage nicht „welcher Schuh“ lautet, sondern „welche Kategorie, für
           welches Gelände“.
         </p>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+          Für die meisten endet sie bei Kategorie B, und dort ist der {SCHUHE[3].marke}{" "}
+          {SCHUHE[3].name} unsere erste Wahl. Wer leicht und auf festen Wegen unterwegs ist, landet
+          bei A — da führt der {SCHUHE[0].marke} {SCHUHE[0].name} den Test von Que choisir an. Was
+          zu deinem Gelände und zu deinem Rucksackgewicht passt, klärt der{" "}
+          <a href="#berater" className="underline hover:text-accent">Kategorie-Berater</a> gleich
+          im ersten Kapitel.
+        </p>
         <ul className="mt-6 flex flex-wrap gap-2 text-sm">
           {[`${SCHUHE.length} Schuhe verglichen`, "Kategorie-Berater", "Damen und Herren", "Zwei Tests ausgewertet"].map((t) => (
             <li key={t} className="rounded-full border border-line bg-card px-3 py-1">
@@ -208,7 +222,7 @@ export default async function Wanderschuhe() {
       {/* ─────────────────────────── 1 ─────────────────────────── */}
       <Kapitel
         id="berater"
-        titel="Welche Kategorie brauchst du?"
+        titel="Kategorie A, B oder C — welche brauchst du?"
         unterzeile="Der Alpenverein teilt Wanderschuhe in vier Stufen — danach richtet sich alles Weitere."
         breit
       >
@@ -245,7 +259,17 @@ export default async function Wanderschuhe() {
       </Kapitel>
 
       {/* ─────────────────────────── 2 ─────────────────────────── */}
-      <Kapitel id="test" titel="Wanderschuhe im Test" unterzeile="Zwei Tests, zwei verschiedene Bilder.">
+      <Kapitel
+        id="test"
+        titel="Wanderschuhe im Test: Wer ist Testsieger?"
+        unterzeile="Zwei Tests, zwei verschiedene Bilder."
+      >
+        <p>
+          Einen Testsieger nennt nur einer der beiden Tests öffentlich: bei Que choisir der
+          Salomon X Ultra 4 GTX. Die Stiftung Warentest vergab 2022 zweimal „sehr gut“, nennt die
+          Namen dazu aber nur hinter der Bezahlschranke. Was beide geprüft haben und wo sie sich
+          widersprechen, steht hier.
+        </p>
         <p>
           Die{" "}
           <a href={QUELLEN.warentestSchuhe} className={extern} rel="noopener" target="_blank">

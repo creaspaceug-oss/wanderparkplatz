@@ -35,7 +35,7 @@ export const STAND: Record<string, string> = {
   "/ausruestung/schuhe-impraegnieren": "2026-09-19T19:56:03+02:00",
   "/ausruestung/regenhose": "2026-09-19T21:05:48+02:00",
   "/ausruestung/regenjacke": "2026-09-19T21:46:45+02:00",
-  "/ausruestung/wanderschuhe": "2026-10-03T08:09:40+02:00",
+  "/ausruestung/wanderschuhe": "2026-12-27T15:40:00+01:00",
   "/ausruestung/huettentour": "2026-10-03T08:21:09+02:00",
   "/ausruestung/winterwandern": "2026-10-03T08:21:09+02:00",
 };
