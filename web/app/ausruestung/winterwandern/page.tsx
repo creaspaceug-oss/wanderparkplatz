@@ -131,6 +131,7 @@ export default async function Winterwandern() {
         <p>Zu den Winterpunkten, bei denen die Wahl schwerfällt, haben wir eigene Vergleiche:</p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {[
+            ["/ausruestung/schneeschuhe", "Schneeschuhe", "Welche Decklänge dein Gewicht braucht — mit Rechner."],
             ["/ausruestung/groedel", "Grödel", "Wann sie reichen und wann es Steigeisen braucht."],
             ["/ausruestung/gamaschen", "Gamaschen", "Kurz, wadenlang oder lang — und wie dicht."],
             ["/ausruestung/stirnlampe", "Stirnlampe", "Mit Rechner, wann es auf deiner Tour dunkel wird."],

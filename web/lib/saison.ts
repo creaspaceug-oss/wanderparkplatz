@@ -25,6 +25,7 @@ export function saison(datum = new Date()): Saison {
 const VORNE: Record<Saison, string[]> = {
   winter: [
     "/ausruestung/winterwandern",
+    "/ausruestung/schneeschuhe",
     "/ausruestung/groedel",
     "/ausruestung/stirnlampe",
     "/ausruestung/gamaschen",

@@ -89,6 +89,11 @@ const SEITEN = [
     text: "Warum er auf Alpenvereinshütten Pflicht ist, Seide, Baumwolle oder Mikrofaser, was Bettwanzen und die Mikrowelle damit zu tun haben, und sieben Modelle.",
   },
   {
+    pfad: "/ausruestung/schneeschuhe",
+    titel: "Schneeschuhe",
+    text: "Welche Decklänge dein Gewicht braucht, woran du Bindung und Steighilfe erkennst, und sechs Schneeschuhe von Alpidex bis MSR — samt Größenrechner.",
+  },
+  {
     pfad: "/ausruestung/groedel",
     titel: "Grödel",
     text: "Wann Grödel reichen und wann es Steigeisen braucht, welche Größe passt, und sechs Grödel von Snowline bis Kahtoola.",
@@ -124,7 +129,7 @@ const GRUPPEN: { titel: string; text: string; pfade: string[] }[] = [
   {
     titel: "Füße",
     text: "Der häufigste Grund, eine Tour abzubrechen, sitzt im Schuh.",
-    pfade: ["/ausruestung/wanderschuhe", "/ausruestung/wandersocken", "/ausruestung/schuhe-impraegnieren", "/ausruestung/groedel"],
+    pfade: ["/ausruestung/wanderschuhe", "/ausruestung/wandersocken", "/ausruestung/schuhe-impraegnieren", "/ausruestung/groedel", "/ausruestung/schneeschuhe"],
   },
   {
     titel: "Tragen und trinken",
