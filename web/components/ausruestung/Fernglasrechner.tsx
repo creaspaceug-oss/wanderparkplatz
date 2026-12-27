@@ -107,7 +107,7 @@ export default function Fernglasrechner({
 
         <p className="mt-4 text-sm text-muted">
           Gewähltes Format:{" "}
-          <strong className="text-ink">
+          <strong className="text-foreground">
             {v}×{o}
           </strong>
         </p>
@@ -115,12 +115,12 @@ export default function Fernglasrechner({
         <dl className="mt-3 grid gap-3 sm:grid-cols-3" aria-live="polite">
           <div className="rounded-xl border border-line bg-card p-4 text-center">
             <dt className="text-xs text-muted">Austrittspupille</dt>
-            <dd className="mt-1 text-3xl font-semibold tabular-nums text-ink">{zahl(ap, 2)}</dd>
+            <dd className="mt-1 text-3xl font-semibold tabular-nums text-foreground">{zahl(ap, 2)}</dd>
             <dd className="text-xs text-muted">Millimeter</dd>
           </div>
           <div className="rounded-xl border border-line bg-card p-4 text-center">
             <dt className="text-xs text-muted">Lichtstärke</dt>
-            <dd className="mt-1 text-3xl font-semibold tabular-nums text-ink">{zahl(ls)}</dd>
+            <dd className="mt-1 text-3xl font-semibold tabular-nums text-foreground">{zahl(ls)}</dd>
             <dd className="text-xs text-muted">nach NABU-Formel</dd>
           </div>
           <div
@@ -129,7 +129,7 @@ export default function Fernglasrechner({
             }`}
           >
             <dt className="text-xs text-muted">Dämmerungszahl</dt>
-            <dd className={`mt-1 text-3xl font-semibold tabular-nums ${dzOk ? "text-ink" : "text-warn"}`}>
+            <dd className={`mt-1 text-3xl font-semibold tabular-nums ${dzOk ? "text-foreground" : "text-warn"}`}>
               {zahl(dz, 2)}
             </dd>
             <dd className="text-xs text-muted">
@@ -140,7 +140,7 @@ export default function Fernglasrechner({
 
         <ul className="mt-4 space-y-1.5 text-sm">
           <li>
-            <strong className={vOk ? "text-ink" : "text-warn"}>
+            <strong className={vOk ? "text-foreground" : "text-warn"}>
               {vOk ? "Vergrößerung passt" : v < nabu.vergroesserung[0] ? "Schwächer als empfohlen" : "Stärker als empfohlen"}
             </strong>{" "}
             <span className="text-muted">
@@ -149,7 +149,7 @@ export default function Fernglasrechner({
             </span>
           </li>
           <li>
-            <strong className="text-ink">
+            <strong className="text-foreground">
               {tag ? "Frontlinse für den Tag" : dunkel ? "Frontlinse auch für schwaches Licht" : "Frontlinse dazwischen"}
             </strong>{" "}
             <span className="text-muted">
@@ -161,7 +161,7 @@ export default function Fernglasrechner({
 
         {treffer.length > 0 ? (
           <p className="mt-4 rounded-xl border border-accent/30 bg-accent/5 p-3 text-sm">
-            <strong className="text-ink">Dieses Format gibt es im Vergleich:</strong>{" "}
+            <strong className="text-foreground">Dieses Format gibt es im Vergleich:</strong>{" "}
             {treffer.map((g, i) => (
               <span key={g.anker}>
                 {i > 0 ? ", " : ""}
@@ -204,7 +204,7 @@ export default function Fernglasrechner({
             className="fill-accent" fillOpacity={0.14} />
           {/* ... und für Tagbeobachtungen */}
           <rect x={L} y={y(nabu.tag[1])} width={R - L} height={y(nabu.tag[0]) - y(nabu.tag[1])}
-            className="fill-ink" fillOpacity={0.07} />
+            className="fill-foreground" fillOpacity={0.07} />
           {/* Empfohlene Vergrößerung, als senkrechtes Band */}
           <rect x={x(nabu.vergroesserung[0])} y={T} width={x(nabu.vergroesserung[1]) - x(nabu.vergroesserung[0])}
             height={B - T} className="fill-accent stroke-accent" fillOpacity={0.07} strokeOpacity={0.45}
@@ -236,7 +236,7 @@ export default function Fernglasrechner({
 
           {/* Die verglichenen Gläser */}
           {glaeser.map((g) => (
-            <circle key={g.anker} cx={x(g.v)} cy={y(g.o)} r="4" className="fill-ink" fillOpacity={0.38} />
+            <circle key={g.anker} cx={x(g.v)} cy={y(g.o)} r="4" className="fill-foreground" fillOpacity={0.38} />
           ))}
 
           {/* Das gewählte Format */}
