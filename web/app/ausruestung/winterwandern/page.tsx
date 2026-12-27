@@ -133,6 +133,7 @@ export default async function Winterwandern() {
           {[
             ["/ausruestung/schneeschuhe", "Schneeschuhe", "Welche Decklänge dein Gewicht braucht — mit Rechner."],
             ["/ausruestung/groedel", "Grödel", "Wann sie reichen und wann es Steigeisen braucht."],
+            ["/ausruestung/sonnenbrille", "Sonnenbrille", "Welche Filterkategorie — und was am Steuer erlaubt ist."],
             ["/ausruestung/gamaschen", "Gamaschen", "Kurz, wadenlang oder lang — und wie dicht."],
             ["/ausruestung/stirnlampe", "Stirnlampe", "Mit Rechner, wann es auf deiner Tour dunkel wird."],
             ["/ausruestung/wanderschuhe", "Wanderschuhe", "Welche Kategorie das Wintergelände verlangt."],

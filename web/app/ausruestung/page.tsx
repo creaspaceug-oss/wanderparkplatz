@@ -94,6 +94,11 @@ const SEITEN = [
     text: "Welche Decklänge dein Gewicht braucht, woran du Bindung und Steighilfe erkennst, und sechs Schneeschuhe von Alpidex bis MSR — samt Größenrechner.",
   },
   {
+    pfad: "/ausruestung/sonnenbrille",
+    titel: "Sonnenbrille",
+    text: "Welche Filterkategorie Wald, Fels und Gletscher verlangen, warum Kategorie 4 am Steuer nicht erlaubt ist, und sechs Brillen — samt Berater.",
+  },
+  {
     pfad: "/ausruestung/groedel",
     titel: "Grödel",
     text: "Wann Grödel reichen und wann es Steigeisen braucht, welche Größe passt, und sechs Grödel von Snowline bis Kahtoola.",
@@ -122,9 +127,9 @@ const GRUPPEN: { titel: string; text: string; pfade: string[] }[] = [
     pfade: ["/ausruestung/huettentour", "/ausruestung/winterwandern"],
   },
   {
-    titel: "Regen und Wetter",
-    text: "Was dich trocken hält — und was die Tests darüber sagen.",
-    pfade: ["/ausruestung/regenjacke", "/ausruestung/regenhose", "/ausruestung/gamaschen"],
+    titel: "Wetter und Sonne",
+    text: "Was dich trocken hält, und was die Augen schützt.",
+    pfade: ["/ausruestung/regenjacke", "/ausruestung/regenhose", "/ausruestung/gamaschen", "/ausruestung/sonnenbrille"],
   },
   {
     titel: "Füße",
