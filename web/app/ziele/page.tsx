@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Brotkrumen from "@/components/Brotkrumen";
 import { zielSeiten } from "@/lib/db";
-import { ZIELART } from "@/lib/zielart";
+import { ZIELART, ZIELART_SEITEN } from "@/lib/zielart";
 import { nf } from "@/lib/format";
 
 export const revalidate = 604800;
@@ -32,12 +32,25 @@ export default async function ZieleSeite() {
       {REIHENFOLGE.map((art) => {
         const gruppe = alle.filter((z) => z.art === art);
         if (!gruppe.length) return null;
+        // Jede Art hat eine eigene, durchsuchbare Seite; hier stehen nur die
+        // stärksten 150 Einträge und keine Suche.
+        const seite = ZIELART_SEITEN.find((z) => z.art === art);
         return (
           <section key={art} className="mt-10">
-            <h2 className="text-xl font-semibold">
-              {ZIELART[art]?.plural ?? art}{" "}
-              <span className="font-normal text-muted">({nf.format(gruppe.length)})</span>
-            </h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-xl font-semibold">
+                {ZIELART[art]?.plural ?? art}{" "}
+                <span className="font-normal text-muted">({nf.format(gruppe.length)})</span>
+              </h2>
+              {seite && (
+                <Link
+                  href={`/ziele/${seite.slug}`}
+                  className="text-sm text-muted underline hover:text-accent"
+                >
+                  Alle {nf.format(gruppe.length)} durchsuchen
+                </Link>
+              )}
+            </div>
             <ul className="mt-4 divide-y divide-line">
               {gruppe.slice(0, 150).map((z) => (
                 <li key={z.slug} className="flex items-baseline justify-between gap-3 py-2.5">
@@ -57,12 +70,23 @@ export default async function ZieleSeite() {
             </ul>
             {gruppe.length > 150 && (
               <p className="mt-3 text-sm text-muted">
-                Angezeigt sind die 150 Ziele mit den meisten Parkplätzen. Alle{" "}
-                {nf.format(gruppe.length)} stehen im{" "}
-                <Link href="/ziele/seite/1" className="underline hover:text-accent">
-                  vollständigen Verzeichnis
-                </Link>
-                .
+                Angezeigt sind die 150 Ziele mit den meisten Parkplätzen.{" "}
+                {seite ? (
+                  <>
+                    <Link href={`/ziele/${seite.slug}`} className="underline hover:text-accent">
+                      Alle {nf.format(gruppe.length)} {ZIELART[art]?.plural ?? art}
+                    </Link>{" "}
+                    stehen auf einer eigenen Seite, durchsuchbar nach Landkreis.
+                  </>
+                ) : (
+                  <>
+                    Alle {nf.format(gruppe.length)} stehen im{" "}
+                    <Link href="/ziele/seite/1" className="underline hover:text-accent">
+                      vollständigen Verzeichnis
+                    </Link>
+                    .
+                  </>
+                )}
               </p>
             )}
           </section>

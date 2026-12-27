@@ -86,13 +86,22 @@ export async function eintraege(typ: SitemapTyp): Promise<SitemapEintrag[]> {
       const [daten] = await q<{ stand: Date | null }>(
         "SELECT max(aktualisiert) AS stand FROM parkplatz WHERE aktiv",
       );
-      const DATENSEITEN = new Set(["/", "/regionen", "/wanderwege", "/ziele", "/bundeslaender"]);
+      const DATENSEITEN = new Set([
+        "/", "/regionen", "/wanderwege", "/ziele", "/bundeslaender",
+        "/ziele/gipfel", "/ziele/burgen", "/ziele/hoehlen",
+        "/ziele/aussichtstuerme", "/ziele/wasserfaelle",
+      ]);
       return [
         { pfad: "/", frequenz: "weekly", gewicht: "1.0" },
         { pfad: "/regionen", frequenz: "monthly", gewicht: "0.8" },
         { pfad: "/wanderwege", frequenz: "monthly", gewicht: "0.8" },
         { pfad: "/ziele", frequenz: "monthly", gewicht: "0.8" },
         { pfad: "/bundeslaender", frequenz: "monthly", gewicht: "0.7" },
+        { pfad: "/ziele/gipfel", frequenz: "monthly", gewicht: "0.8" },
+        { pfad: "/ziele/burgen", frequenz: "monthly", gewicht: "0.8" },
+        { pfad: "/ziele/hoehlen", frequenz: "monthly", gewicht: "0.8" },
+        { pfad: "/ziele/aussichtstuerme", frequenz: "monthly", gewicht: "0.8" },
+        { pfad: "/ziele/wasserfaelle", frequenz: "monthly", gewicht: "0.8" },
         { pfad: "/ueber-uns", frequenz: "yearly", gewicht: "0.5" },
         { pfad: "/wandern-ohne-auto", frequenz: "monthly", gewicht: "0.9" },
         { pfad: "/toilette-am-wanderparkplatz", frequenz: "monthly", gewicht: "0.9" },

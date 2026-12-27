@@ -632,6 +632,49 @@ export const zielSeiten = (limit?: number) =>
       ${limit ? `LIMIT ${Number(limit)}` : ""}`,
   );
 
+/**
+ * Alle Ziele einer Art, für die Übersichtsseite unter /ziele/<art>.
+ *
+ * Mit Kreis und Bundesland, weil danach gesucht wird: Wer eine Burg sucht,
+ * sucht sie in seinem Landkreis, nicht in Deutschland.
+ */
+export const zieleNachArt = cache((art: string, limit = 1500) =>
+  q<Ziel & { kreis_name: string | null; kreis_slug: string | null }>(
+    `SELECT z.id, z.slug, z.name, z.art, z.hoehe_m, z.lat, z.lon, z.parkplatz_count,
+            b.name AS bl_name, b.slug AS bl_slug,
+            k.name AS kreis_name, k.slug AS kreis_slug
+       FROM ziel z
+       LEFT JOIN bundesland b ON b.id = z.bundesland_id
+       LEFT JOIN kreis k      ON k.id = z.kreis_id
+      WHERE z.art = $1 AND z.eigene_seite
+      ORDER BY z.parkplatz_count DESC, z.name
+      LIMIT $2`,
+    [art, limit],
+  ),
+);
+
+/** Wie viele Ziele einer Art eine eigene Seite haben — für Titel und Zählung. */
+export const anzahlZieleArt = cache(async (art: string) =>
+  (
+    await q<{ n: number }>(
+      "SELECT count(*)::int AS n FROM ziel WHERE art = $1 AND eigene_seite",
+      [art],
+    )
+  )[0].n,
+);
+
+/** Ziele einer Art je Bundesland — die Verteilung unter der Tabelle. */
+export const zieleArtJeLand = cache((art: string) =>
+  q<{ bl_name: string; bl_slug: string; n: number }>(
+    `SELECT b.name AS bl_name, b.slug AS bl_slug, count(*)::int AS n
+       FROM ziel z JOIN bundesland b ON b.id = z.bundesland_id
+      WHERE z.art = $1 AND z.eigene_seite
+      GROUP BY b.name, b.slug
+      ORDER BY n DESC, b.name`,
+    [art],
+  ),
+);
+
 /** Weitere Ziele in der Umgebung — über gemeinsame Parkplätze verknüpft. */
 export const nahegelegeneZiele = (zielId: number, limit = 8) =>
   q<Ziel>(
