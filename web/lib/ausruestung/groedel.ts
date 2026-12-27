@@ -367,6 +367,11 @@ export const FRAGEN: { frage: string; antwort: string }[] = [
       "Nein. Belegt sind ein Praxistest des Händlers Bergzeit mit 16 Modellen (Dezember 2025) und ein Test von Schuhspikes für den Alltag der Schweizer Zeitschrift Saldo (Heft 19/2023).",
   },
   {
+    frage: "Welche Grödel sind Testsieger?",
+    antwort:
+      "Einen Testsieger im üblichen Sinn gibt es nicht, weil die Stiftung Warentest Grödel nie geprüft hat. In den beiden Vergleichen, die es gibt, lagen vorn: bei Bergzeit je nach Einsatz die LACD Snow Spikes Easy (Wandern und Rodeln), die Salewa MTN Spikes (Bergwandern) und die Snowline Chainsen City (Alltag); bei Saldo die Alltagsspikes mit dem niedrigsten Preis, laut Hersteller die Chainsen City. Bergzeit verkauft die geprüften Modelle selbst — das gehört zur Einordnung dazu.",
+  },
+  {
     frage: "Brauche ich Grödel im Mittelgebirge?",
     antwort:
       "Im Winter oft ja. Vereiste Forstwege und festgetretene Schneepfade gibt es im Harz, im Schwarzwald oder im Bayerischen Wald genauso wie in den Alpen, und morgens nach einer klaren Nacht sind sie am glättesten.",

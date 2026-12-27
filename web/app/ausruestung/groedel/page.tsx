@@ -39,24 +39,31 @@ import { SITE } from "@/lib/site";
  */
 export const revalidate = 3600;
 
-const TITEL = "Grödel: Wann du sie brauchst, welche Größe passt — und wann es Steigeisen sein müssen";
+/*
+ * Gesucht wird mit Kaufabsicht: "grödel testsieger" steht auf Position 11,
+ * "grödel test" auf 22, "grödel vs steigeisen" auf 16 — zusammen rund 160
+ * Einblendungen im Quartal, zwei Klicks. Der alte Titel zählte Kapitel auf
+ * ("Grödel: Größe, Test und Grödel oder Steigeisen"), statt zu sagen, was
+ * die Seite entscheidet. Jetzt stehen Vergleich und Zahl vorn.
+ */
+const TITEL = "Grödel im Vergleich: sechs Modelle, zwei Tests — und wann es Steigeisen sein müssen";
 
 export const metadata: Metadata = {
-  title: titel("Grödel: Größe, Test und Grödel oder Steigeisen"),
+  title: titel("Grödel im Vergleich: 6 Modelle, Tests und Größen"),
   description: beschreibung(
-    "Was Grödel sind, wann sie reichen und wann es Steigeisen braucht, welche Größe passt — und sechs Grödel von Snowline bis Kahtoola mit ihren Schwächen.",
+    "Sechs Grödel im Vergleich: welcher wofür, welche Größe passt, was die Tests von Bergzeit und Saldo ergeben haben — und wann es Steigeisen sein müssen.",
   ),
   alternates: { canonical: "/ausruestung/groedel" },
 };
 
 const KAPITEL: [string, string][] = [
   ["was", "Was sind Grödel?"],
+  ["test", "Grödel im Test: Gibt es einen Testsieger?"],
   ["wann", "Wann du Grödel brauchst"],
   ["oder", "Grödel oder Steigeisen"],
   ["groesse", "Die richtige Größe"],
   ["zacken", "Zacken, Kette, Gummi"],
   ["anlegen", "Grödel anlegen und damit gehen"],
-  ["test", "Grödel im Test"],
   ["vergleich", "Technische Daten im Vergleich"],
   ["modelle", "Die Grödel einzeln"],
   ["alltag", "Spikes für Schuhe im Alltag"],
@@ -192,9 +199,17 @@ export default async function Groedel() {
           die man kennen muss, bevor man sie kauft — auf harten, steilen Schneefeldern geben sie
           eine Sicherheit, die sie nicht halten können.
         </p>
+        <p className="mt-4 max-w-2xl leading-relaxed text-muted">
+          Für die meisten ist der {GROEDEL[0].marke} {GROEDEL[0].name} die naheliegende Wahl —
+          {" "}{GROEDEL[0].besonderheit}, und die Größe ist bei Grödeln die halbe Entscheidung. Wer
+          auf hartem Eis unterwegs ist oder steile Bergwege geht, findet in der Übersicht darunter
+          die passenderen Modelle. Was die beiden belegten Tests ergeben haben, steht{" "}
+          <a href="#test" className="underline hover:text-accent">weiter unten</a>.
+        </p>
         <ul className="mt-6 flex flex-wrap gap-2 text-sm">
           {[
             `${GROEDEL.length} Grödel verglichen`,
+            "Was zwei Tests ergeben haben",
             "Grödel oder Steigeisen: Faustregel",
             "Größenfinder",
           ].map((t) => (
@@ -262,6 +277,58 @@ export default async function Groedel() {
       </Kapitel>
 
       {/* ─────────────────────────── 2 ─────────────────────────── */}
+      <Kapitel
+        id="test"
+        titel="Grödel im Test: Gibt es einen Testsieger?"
+        unterzeile="Die Stiftung Warentest hat keine geprüft. Zwei andere haben es getan."
+        breit
+      >
+        <div className="max-w-3xl space-y-5">
+          <p>
+            Einen Testsieger im üblichen Sinn gibt es nicht: Die Stiftung Warentest hat Grödel nie
+            untersucht, und ein unabhängiges Prüfinstitut mit Laborwerten zu Haftung auf Eis
+            ebenfalls nicht. Belegt sind zwei Vergleiche — einer von einem Händler, einer von einer
+            Schweizer Verbraucherzeitschrift. Was beide ergeben haben, steht hier, und wo ihre
+            Grenze liegt, auch.
+          </p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="rounded-xl border border-line bg-card p-5">
+            <p className="text-sm font-semibold text-accent">Bergzeit · Dezember 2025</p>
+            <h3 className="mt-1 font-semibold">16 Modelle, ausprobiert von einem Händler</h3>
+            <ul className="mt-3 space-y-1.5 text-[0.97rem] leading-relaxed text-muted">
+              <li><strong className="text-foreground">Wandern und Rodeln:</strong> LACD Snow Spikes Easy vorn, dazu Camp Ice Master Light (302 g) und Snowline Chainsen Light (230 g)</li>
+              <li><strong className="text-foreground">Bergwandern:</strong> Salewa MTN Spikes, 18 Zacken, 374 g</li>
+              <li><strong className="text-foreground">Trailrunning:</strong> Grivel Explorer Light, 200 g</li>
+              <li><strong className="text-foreground">Alltag:</strong> Snowline Chainsen City, 60 g</li>
+            </ul>
+            <a href={QUELLEN.bergzeit} className="mt-3 inline-block text-sm underline hover:text-accent" rel="noopener" target="_blank">
+              Zum Bergzeit-Test
+            </a>
+          </div>
+          <div className="rounded-xl border border-line bg-card p-5">
+            <p className="text-sm font-semibold text-accent">Saldo, Schweiz · Heft 19/2023</p>
+            <h3 className="mt-1 font-semibold">Schuhspikes für den Alltag</h3>
+            <p className="mt-3 text-[0.97rem] leading-relaxed text-muted">
+              Der Titel fasst das Ergebnis zusammen: „Die günstigsten Schuhspikes haften auf Eis am
+              besten“. Die Einzelergebnisse stehen hinter einer Bezahlschranke. Snowline teilt mit,
+              die Chainsen City hätten die beste Note bekommen. Saldo zitiert die Schweizer
+              Unfallversicherung Suva: Bei Eis- und Schneeglätte gebe es bis zu viermal mehr Stürze
+              als an anderen Tagen.
+            </p>
+            <a href={QUELLEN.saldo} className="mt-3 inline-block text-sm underline hover:text-accent" rel="noopener" target="_blank">
+              Zum Saldo-Test
+            </a>
+          </div>
+        </div>
+        <p className="max-w-3xl">
+          Einordnen muss man beides: Bergzeit verkauft die getesteten Grödel selbst, und Saldo hat
+          Alltagsspikes geprüft, nicht Grödel für den Berg. Als Hinweis darauf, welche Modelle sich
+          bewähren, taugen sie trotzdem — und sie decken sich mit dem, was die Hersteller angeben.
+        </p>
+      </Kapitel>
+
+      {/* ─────────────────────────── 3 ─────────────────────────── */}
       <Kapitel id="wann" titel="Wann du Grödel brauchst" unterzeile="Nicht nur im Hochwinter — und nicht nur in den Alpen." breit>
         <div className="max-w-3xl space-y-5">
           <p>
@@ -333,7 +400,7 @@ export default async function Groedel() {
         </div>
       </Kapitel>
 
-      {/* ─────────────────────────── 3 ─────────────────────────── */}
+      {/* ─────────────────────────── 4 ─────────────────────────── */}
       <Kapitel
         id="oder"
         titel="Grödel oder Steigeisen"
@@ -374,7 +441,7 @@ export default async function Groedel() {
         </div>
       </Kapitel>
 
-      {/* ─────────────────────────── 4 ─────────────────────────── */}
+      {/* ─────────────────────────── 5 ─────────────────────────── */}
       <Kapitel
         id="groesse"
         titel="Die richtige Größe"
@@ -423,7 +490,7 @@ export default async function Groedel() {
         </p>
       </Kapitel>
 
-      {/* ─────────────────────────── 5 ─────────────────────────── */}
+      {/* ─────────────────────────── 6 ─────────────────────────── */}
       <Kapitel id="zacken" titel="Zacken, Kette, Gummi" unterzeile="Drei Teile, drei Schwachstellen." breit>
         <Kartenraster
           spalten={3}
@@ -451,7 +518,7 @@ export default async function Groedel() {
         </div>
       </Kapitel>
 
-      {/* ─────────────────────────── 6 ─────────────────────────── */}
+      {/* ─────────────────────────── 7 ─────────────────────────── */}
       <Kapitel id="anlegen" titel="Grödel anlegen und damit gehen" breit>
         <ol className="max-w-3xl space-y-4">
           {[
@@ -478,49 +545,6 @@ export default async function Groedel() {
             Stock-Vergleich
           </Link>
           .
-        </p>
-      </Kapitel>
-
-      {/* ─────────────────────────── 7 ─────────────────────────── */}
-      <Kapitel
-        id="test"
-        titel="Grödel im Test"
-        unterzeile="Die Stiftung Warentest hat keine getestet. Zwei andere haben es getan."
-        breit
-      >
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-line bg-card p-5">
-            <p className="text-sm font-semibold text-accent">Bergzeit · Dezember 2025</p>
-            <h3 className="mt-1 font-semibold">16 Modelle, ausprobiert von einem Händler</h3>
-            <ul className="mt-3 space-y-1.5 text-[0.97rem] leading-relaxed text-muted">
-              <li><strong className="text-foreground">Wandern und Rodeln:</strong> LACD Snow Spikes Easy vorn, dazu Camp Ice Master Light (302 g) und Snowline Chainsen Light (230 g)</li>
-              <li><strong className="text-foreground">Bergwandern:</strong> Salewa MTN Spikes, 18 Zacken, 374 g</li>
-              <li><strong className="text-foreground">Trailrunning:</strong> Grivel Explorer Light, 200 g</li>
-              <li><strong className="text-foreground">Alltag:</strong> Snowline Chainsen City, 60 g</li>
-            </ul>
-            <a href={QUELLEN.bergzeit} className="mt-3 inline-block text-sm underline hover:text-accent" rel="noopener" target="_blank">
-              Zum Bergzeit-Test
-            </a>
-          </div>
-          <div className="rounded-xl border border-line bg-card p-5">
-            <p className="text-sm font-semibold text-accent">Saldo, Schweiz · Heft 19/2023</p>
-            <h3 className="mt-1 font-semibold">Schuhspikes für den Alltag</h3>
-            <p className="mt-3 text-[0.97rem] leading-relaxed text-muted">
-              Der Titel fasst das Ergebnis zusammen: „Die günstigsten Schuhspikes haften auf Eis am
-              besten“. Die Einzelergebnisse stehen hinter einer Bezahlschranke. Snowline teilt mit,
-              die Chainsen City hätten die beste Note bekommen. Saldo zitiert die Schweizer
-              Unfallversicherung Suva: Bei Eis- und Schneeglätte gebe es bis zu viermal mehr Stürze
-              als an anderen Tagen.
-            </p>
-            <a href={QUELLEN.saldo} className="mt-3 inline-block text-sm underline hover:text-accent" rel="noopener" target="_blank">
-              Zum Saldo-Test
-            </a>
-          </div>
-        </div>
-        <p className="max-w-3xl">
-          Einordnen muss man beides: Bergzeit verkauft die getesteten Grödel selbst, und Saldo hat
-          Alltagsspikes geprüft, nicht Grödel für den Berg. Als Hinweis darauf, welche Modelle sich
-          bewähren, taugen sie trotzdem — und sie decken sich mit dem, was die Hersteller angeben.
         </p>
       </Kapitel>
 
