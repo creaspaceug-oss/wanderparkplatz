@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import ParkplatzListe from "@/components/ParkplatzListe";
 import RegionListe from "@/components/RegionListe";
@@ -22,6 +23,7 @@ import { kreisTitel, kreisDativ, kreisNominativ } from "@/lib/regionen";
 import { titelVariante, beschreibung } from "@/lib/meta";
 import { wanderSaetze, WANDERN_VORBEHALT } from "@/lib/wandern";
 import { VORRENDERN } from "@/lib/vorrendern";
+import { istVersuchskreis } from "@/lib/rundwege";
 
 /** Obergrenze je Kreisseite; darüber wird auf die Ortsseiten verwiesen. */
 const MAX_LISTE = 400;
@@ -195,6 +197,23 @@ export default async function KreisSeite({ params }: PageProps<"/kreis/[slug]">)
               }
             >
               <WegeListe items={wege} maxSichtbar={10} />
+              {/* Verweis auf das Rundwegeverzeichnis, wo es eines gibt.
+                  Ohne internen Link hinge die Seite allein an der Sitemap —
+                  und gerade bei dieser Domain ist die Frage, ob Google
+                  Verzeichnisseiten überhaupt noch aufnimmt. */}
+              {istVersuchskreis(k.slug) && (
+                <p className="mt-4 border-t border-line/60 pt-4 text-sm">
+                  <Link
+                    href={`/rundwanderwege/${k.slug}`}
+                    className="underline hover:text-accent"
+                  >
+                    Nur die Rundwanderwege {kreisDativ(k.name, k.typ)}
+                  </Link>{" "}
+                  <span className="text-muted">
+                    — nach Länge geordnet, jeder mit dem Parkplatz zum Start.
+                  </span>
+                </p>
+              )}
             </Block>
           )}
 

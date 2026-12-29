@@ -1,6 +1,7 @@
 import pg from "pg";
 import { cache } from "react";
 import { MIN_AUSSAGEN } from "@/lib/inhalt";
+import { RUNDWEG_SQL } from "@/lib/rundwege";
 
 // Ein Pool pro Prozess; im Dev-Modus über Hot Reloads hinweg wiederverwenden.
 const globalForPg = globalThis as unknown as { pgPool?: pg.Pool };
@@ -812,6 +813,47 @@ const wegeInRegion = (spalte: Bezug) =>
 export const wanderwegeImOrt = wegeInRegion("ort_id");
 export const wanderwegeImKreis = wegeInRegion("kreis_id");
 export const wanderwegeImLand = wegeInRegion("bundesland_id");
+
+export interface Rundweg extends OrtTrail {
+  parkplatz_name: string;
+  parkplatz_slug: string;
+  gebuehr: boolean | null;
+}
+
+/**
+ * Rundwanderwege eines Kreises, jeder mit dem nächstgelegenen Parkplatz.
+ *
+ * Der Parkplatz ist hier nicht Beiwerk, sondern der Grund für die Seite.
+ * Tourismusportale listen Runden ohne Ausgangspunkt; diese Datenbank kennt
+ * zu jeder Runde den Platz, an dem man das Auto abstellt — und bei einer
+ * geschlossenen Route steht es am Ende wieder dort, wo man losging.
+ *
+ * DISTINCT ON nimmt je Weg den nächsten Parkplatz. Ohne das stünde ein Weg,
+ * an dem fünf Plätze liegen, fünfmal in der Liste.
+ *
+ * Sortiert wird nach Länge aufsteigend, Wege ohne Längenangabe ans Ende:
+ * Die Seite gruppiert nach Längenklassen, und innerhalb einer Klasse ist die
+ * kürzeste Runde zuerst die nützlichere Reihenfolge als das Alphabet.
+ */
+export const rundwegeImKreis = cache((kreisId: number, limit = 150) =>
+  q<Rundweg>(
+    `WITH naechster AS (
+       SELECT DISTINCT ON (t.id)
+              t.name, t.slug, t.eigene_seite, t.netz, t.ref, t.markierung, t.laenge_km,
+              pt.distanz_m::int AS distanz_m,
+              p.name AS parkplatz_name, p.slug AS parkplatz_slug, p.gebuehr
+         FROM trail t
+         JOIN parkplatz_trail pt ON pt.trail_id = t.id
+         JOIN parkplatz p        ON p.id = pt.parkplatz_id AND p.aktiv AND p.kreis_id = $1
+        WHERE ${RUNDWEG_SQL}
+        ORDER BY t.id, pt.distanz_m
+     )
+     SELECT * FROM naechster
+      ORDER BY laenge_km IS NULL, laenge_km, name
+      LIMIT $2`,
+    [kreisId, limit],
+  ),
+);
 
 /** Zahlen für den Abschnitt „Wandern in …“ einer Region. */
 export interface Wanderprofil {
