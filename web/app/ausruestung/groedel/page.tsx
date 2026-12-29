@@ -40,18 +40,28 @@ import { SITE } from "@/lib/site";
 export const revalidate = 3600;
 
 /*
- * Gesucht wird mit Kaufabsicht: "grödel testsieger" steht auf Position 11,
- * "grödel test" auf 22, "grödel vs steigeisen" auf 16 — zusammen rund 160
- * Einblendungen im Quartal, zwei Klicks. Der alte Titel zählte Kapitel auf
- * ("Grödel: Größe, Test und Grödel oder Steigeisen"), statt zu sagen, was
- * die Seite entscheidet. Jetzt stehen Vergleich und Zahl vorn.
+ * Zweite Fassung, nach den Zahlen vom 21. bis 27.12.2026: 156 Einblendungen
+ * auf Durchschnittsposition 9,6 und genau ein Klick. Gesehen wird die Seite
+ * also, geklickt nicht.
+ *
+ * Ausschlaggebend sind die Positionen je Suchanfrage, nicht deren Menge.
+ * "grödel test" steht auf 22 und "grödel" selbst auf 54 — dort ist kein
+ * Klick zu holen, gleich welcher Titel. Auf Seite 1 stehen ausschließlich
+ * Entscheidungsfragen: "grödel vs steigeisen" (11), "unterschied grödel und
+ * steigeisen" (11), "grödel oder spikes" (10), "was sind grödel" (10).
+ *
+ * Der Titel führt deshalb mit genau dieser Frage statt mit "im Vergleich",
+ * und nennt den Größenfinder, den ein Shop-Treffer nicht bieten kann. Die
+ * Beschreibung nennt zuerst die Entscheidung, nicht die Kapitel; die
+ * Testhäuser Bergzeit und Saldo stehen weiter im Text, aber nicht mehr im
+ * Ausschnitt, wo ihre Namen nichts verkaufen.
  */
 const TITEL = "Grödel im Vergleich: sechs Modelle, zwei Tests — und wann es Steigeisen sein müssen";
 
 export const metadata: Metadata = {
-  title: titel("Grödel im Vergleich: 6 Modelle, Tests und Größen"),
+  title: titel("Grödel oder Steigeisen? 6 Modelle mit Größenfinder"),
   description: beschreibung(
-    "Sechs Grödel im Vergleich: welcher wofür, welche Größe passt, was die Tests von Bergzeit und Saldo ergeben haben — und wann es Steigeisen sein müssen.",
+    "Welche Grödel für vereiste Wanderwege, welche Größe zu welchem Schuh — und ab wann sie nicht mehr reichen. Sechs Modelle verglichen, mit Größenfinder.",
   ),
   alternates: { canonical: "/ausruestung/groedel" },
 };
